@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AYUSHZEN – Technical Architecture Documentation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#08101a;--s1:#0c1825;--s2:#101f30;--s3:#142438;
+  --b1:#1c2f45;--b2:#203550;--b3:#284060;
+  --teal:#00cfa8;--teal2:#00ffdc;--blue:#2979ff;--blue2:#64b5f6;
+  --amber:#ffb300;--green:#00e676;--red:#ff5252;--purple:#ce93d8;
+  --orange:#ff6d00;--tx:#cddde8;--tx2:#6b8faa;--tx3:#354f65;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+  --sidebar:260px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;line-height:1.7;display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar);min-width:var(--sidebar);
+  background:var(--s1);border-right:1px solid var(--b1);
+  height:100vh;position:sticky;top:0;overflow-y:auto;
+  display:flex;flex-direction:column;flex-shrink:0;
+  scrollbar-width:thin;scrollbar-color:var(--b2) transparent;
+}
+.sb-logo{
+  padding:20px 18px 16px;border-bottom:1px solid var(--b1);
+  font-family:var(--mono);
+}
+.sb-logo .logo-name{font-size:17px;font-weight:600;color:#fff;letter-spacing:-.01em;}
+.sb-logo .logo-name span{color:var(--teal);}
+.sb-logo .logo-sub{font-size:10px;color:var(--tx3);letter-spacing:.12em;margin-top:3px;}
+.sb-section{padding:14px 18px 4px;font-size:9.5px;color:var(--tx3);letter-spacing:.14em;text-transform:uppercase;font-family:var(--mono);}
+.sb-item{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 18px;font-size:12.5px;color:var(--tx2);
+  text-decoration:none;cursor:pointer;
+  border-left:2px solid transparent;
+  transition:all .15s;line-height:1.4;
+}
+.sb-item:hover{color:var(--tx);background:rgba(255,255,255,.03);border-left-color:var(--b3);}
+.sb-item.active{color:var(--teal);border-left-color:var(--teal);background:rgba(0,207,168,.05);}
+.sb-item .sb-num{font-family:var(--mono);font-size:10px;color:var(--tx3);min-width:28px;}
+.sb-wave{
+  margin:8px 14px;padding:6px 10px;border-radius:6px;
+  font-size:11px;font-family:var(--mono);letter-spacing:.05em;
+  font-weight:500;
+}
+.sw1{background:rgba(0,207,168,.1);color:var(--teal);border:1px solid rgba(0,207,168,.2);}
+.sw2{background:rgba(41,121,255,.1);color:var(--blue2);border:1px solid rgba(41,121,255,.2);}
+.sw3{background:rgba(206,147,216,.1);color:var(--purple);border:1px solid rgba(206,147,216,.2);}
+.sw4{background:rgba(255,179,0,.1);color:var(--amber);border:1px solid rgba(255,179,0,.2);}
+
+/* ── MAIN ── */
+#main{flex:1;overflow-x:hidden;max-width:1100px;padding:48px 60px;}
+
+/* ── SECTIONS ── */
+.doc-section{margin-bottom:72px;}
+.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden;}
+
+/* ── HEADINGS ── */
+.doc-part{
+  font-family:var(--mono);font-size:11px;color:var(--tx3);
+  letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px;
+  display:flex;align-items:center;gap:10px;
+}
+.doc-part::after{content:'';flex:1;height:1px;background:var(--b1);}
+h1.doc-title{font-size:38px;font-weight:700;color:#fff;letter-spacing:-.02em;margin-bottom:8px;line-height:1.1;}
+h1.doc-title span{color:var(--teal);}
+h2.sec-h{font-size:26px;font-weight:600;color:#fff;letter-spacing:-.01em;margin-bottom:6px;}
+h2.sec-h span{color:var(--teal);}
+h3.sub-h{font-size:18px;font-weight:600;color:var(--tx);margin:28px 0 10px;}
+h4.item-h{font-size:15px;font-weight:600;color:var(--tx);margin:20px 0 8px;}
+.sec-desc{color:var(--tx2);font-size:14px;font-weight:300;max-width:680px;margin-bottom:28px;line-height:1.75;}
+.divider{height:1px;background:var(--b1);margin:28px 0;}
+
+/* ── WAVE BADGE ── */
+.wave-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:11px;padding:4px 12px;border-radius:20px;
+  margin-bottom:16px;
+}
+.wt1{background:rgba(0,207,168,.1);color:var(--teal);border:1px solid rgba(0,207,168,.25);}
+.wt2{background:rgba(41,121,255,.1);color:var(--blue2);border:1px solid rgba(41,121,255,.25);}
+.wt3{background:rgba(206,147,216,.1);color:var(--purple);border:1px solid rgba(206,147,216,.25);}
+.wt4{background:rgba(255,179,0,.1);color:var(--amber);border:1px solid rgba(255,179,0,.25);}
+
+/* ── CODE BLOCKS ── */
+pre{
+  background:var(--s2);border:1px solid var(--b1);border-radius:8px;
+  padding:20px 22px;overflow-x:auto;margin:16px 0;
+  scrollbar-width:thin;scrollbar-color:var(--b2) transparent;
+}
+code{font-family:var(--mono);font-size:12.5px;line-height:1.7;color:#b0d0e8;}
+.inline-code{
+  font-family:var(--mono);font-size:12px;
+  background:rgba(255,255,255,.06);border:1px solid var(--b2);
+  padding:1px 7px;border-radius:4px;color:#b0d0e8;
+}
+
+/* syntax colors */
+.k{color:#ff9800;}  /* keywords */
+.s{color:#a5d6a7;}  /* strings */
+.c{color:var(--tx3);font-style:italic;}  /* comments */
+.t{color:var(--teal);}  /* types/classes */
+.f{color:#80d8ff;}  /* functions */
+.n{color:#f48fb1;}  /* numbers */
+.p{color:#e0e0e0;}  /* punctuation */
+
+/* ── MERMAID ── */
+.mermaid-wrap{
+  background:var(--s1);border:1px solid var(--b1);border-radius:10px;
+  padding:24px;margin:20px 0;overflow-x:auto;
+}
+.mermaid-wrap .diagram-title{
+  font-family:var(--mono);font-size:10px;color:var(--tx3);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.mermaid-wrap .diagram-title::after{content:'';flex:1;height:1px;background:var(--b1);}
+.mermaid{min-height:60px;}
+
+/* ── CARDS / GRIDS ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:16px 0;}
+.card{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:18px 20px;}
+.card h4{font-size:14px;font-weight:600;color:#fff;margin-bottom:6px;}
+.card p{font-size:13px;color:var(--tx2);font-weight:300;line-height:1.6;}
+.card-accent-teal{border-left:3px solid var(--teal);}
+.card-accent-blue{border-left:3px solid var(--blue);}
+.card-accent-amber{border-left:3px solid var(--amber);}
+.card-accent-green{border-left:3px solid var(--green);}
+.card-accent-red{border-left:3px solid var(--red);}
+.card-accent-purple{border-left:3px solid var(--purple);}
+
+/* ── TABLES ── */
+.doc-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;}
+.doc-table th{
+  background:var(--s3);padding:10px 14px;text-align:left;
+  font-family:var(--mono);font-size:10px;color:var(--tx2);
+  letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--b2);
+}
+.doc-table td{
+  padding:10px 14px;border-bottom:1px solid var(--b1);
+  vertical-align:top;color:var(--tx2);
+}
+.doc-table tr:hover td{background:rgba(255,255,255,.015);}
+.doc-table td:first-child{color:var(--teal);font-family:var(--mono);font-size:12px;}
+
+/* ── INFO BOXES ── */
+.info-box{
+  padding:14px 18px;border-radius:8px;margin:16px 0;
+  font-size:13px;line-height:1.7;
+}
+.info-teal{background:rgba(0,207,168,.06);border:1px solid rgba(0,207,168,.2);color:var(--tx2);}
+.info-teal strong{color:var(--teal);}
+.info-amber{background:rgba(255,179,0,.06);border:1px solid rgba(255,179,0,.2);color:var(--tx2);}
+.info-amber strong{color:var(--amber);}
+.info-red{background:rgba(255,82,82,.06);border:1px solid rgba(255,82,82,.2);color:var(--tx2);}
+.info-red strong{color:var(--red);}
+.info-blue{background:rgba(41,121,255,.06);border:1px solid rgba(41,121,255,.2);color:var(--tx2);}
+.info-blue strong{color:var(--blue2);}
+
+/* ── TAGS ── */
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.tag{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;}
+.tag-teal{background:rgba(0,207,168,.1);color:var(--teal);border:1px solid rgba(0,207,168,.2);}
+.tag-blue{background:rgba(41,121,255,.1);color:var(--blue2);border:1px solid rgba(41,121,255,.2);}
+.tag-amber{background:rgba(255,179,0,.1);color:var(--amber);border:1px solid rgba(255,179,0,.2);}
+.tag-green{background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.2);}
+.tag-red{background:rgba(255,82,82,.1);color:var(--red);border:1px solid rgba(255,82,82,.2);}
+.tag-gray{background:rgba(255,255,255,.05);color:var(--tx2);border:1px solid var(--b1);}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:0;}
+.step{display:grid;grid-template-columns:32px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--b1);}
+.step:last-child{border-bottom:none;}
+.step-num{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(0,207,168,.15);border:1px solid rgba(0,207,168,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;color:var(--teal);flex-shrink:0;
+  margin-top:1px;
+}
+.step-content h4{font-size:14px;font-weight:600;color:#fff;margin-bottom:4px;}
+.step-content p{font-size:13px;color:var(--tx2);font-weight:300;line-height:1.65;}
+
+/* ── API BLOCK ── */
+.api-block{
+  background:var(--s2);border:1px solid var(--b1);border-radius:8px;
+  margin:10px 0;overflow:hidden;
+}
+.api-header{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;border-bottom:1px solid var(--b1);background:var(--s3);
+}
+.method{
+  font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 9px;
+  border-radius:4px;min-width:52px;text-align:center;
+}
+.m-get{background:rgba(0,230,118,.15);color:var(--green);}
+.m-post{background:rgba(41,121,255,.15);color:var(--blue2);}
+.m-put{background:rgba(255,179,0,.15);color:var(--amber);}
+.m-patch{background:rgba(255,109,0,.15);color:var(--orange);}
+.m-delete{background:rgba(255,82,82,.15);color:var(--red);}
+.api-path{font-family:var(--mono);font-size:13px;color:#e0e0e0;}
+.api-desc{font-size:12px;color:var(--tx2);margin-left:auto;}
+.api-body{padding:14px 16px;}
+.api-body p{font-size:13px;color:var(--tx2);margin-bottom:8px;}
+.api-body .param-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;}
+.api-body .param-name{font-family:var(--mono);font-size:11px;color:var(--teal);min-width:140px;}
+.api-body .param-type{font-family:var(--mono);font-size:11px;color:var(--amber);min-width:80px;}
+.api-body .param-desc{font-size:12px;color:var(--tx2);}
+
+/* ── TOC ── */
+.toc{
+  background:var(--s2);border:1px solid var(--b1);border-radius:10px;
+  padding:22px 24px;margin-bottom:48px;
+}
+.toc h3{font-size:14px;font-weight:600;color:#fff;margin-bottom:14px;font-family:var(--mono);letter-spacing:.05em;}
+.toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;}
+.toc-item{
+  display:flex;gap:8px;align-items:baseline;
+  padding:4px 0;font-size:13px;color:var(--tx2);text-decoration:none;
+  border-bottom:1px dotted transparent;transition:color .15s;
+}
+.toc-item:hover{color:var(--teal);}
+.toc-item .ti-num{font-family:var(--mono);font-size:10px;color:var(--tx3);min-width:26px;}
+
+/* ── COVER INFO ── */
+.cover-meta{display:flex;flex-wrap:wrap;gap:24px;margin-bottom:32px;}
+.cm-item{display:flex;flex-direction:column;gap:3px;}
+.cm-label{font-family:var(--mono);font-size:9.5px;color:var(--tx3);letter-spacing:.14em;text-transform:uppercase;}
+.cm-value{font-size:14px;color:var(--tx);font-weight:500;}
+
+/* ── FOLDER TREE ── */
+.folder-tree{
+  background:var(--s2);border:1px solid var(--b1);border-radius:8px;
+  padding:18px 20px;font-family:var(--mono);font-size:12.5px;line-height:2;
+}
+.ft-dir{color:var(--blue2);}
+.ft-file{color:var(--tx2);}
+.ft-comment{color:var(--tx3);}
+.ft-highlight{color:var(--teal);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px;}
+
+@media(max-width:900px){
+  #sidebar{display:none;}
+  #main{padding:28px 20px;}
+  .toc-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="logo-name">AYUSH<span>ZEN</span></div>
+    <div class="logo-sub">Technical Reference · v1.0</div>
+  </div>
+
+  <div class="sb-section">Foundation</div>
+  <a class="sb-item active" href="#intro"><span class="sb-num">0.0</span>Introduction</a>
+  <a class="sb-item" href="#architecture"><span class="sb-num">0.1</span>System Architecture</a>
+  <a class="sb-item" href="#techstack"><span class="sb-num">0.2</span>Tech Stack</a>
+  <a class="sb-item" href="#project-structure"><span class="sb-num">0.3</span>Project Structure</a>
+  <a class="sb-item" href="#database"><span class="sb-num">0.4</span>Database Schema</a>
+  <a class="sb-item" href="#env-setup"><span class="sb-num">0.5</span>Environment Setup</a>
+  <a class="sb-item" href="#rbac"><span class="sb-num">0.6</span>Auth & RBAC</a>
+
+  <div class="sb-wave sw1">▶ Wave 1 — Revenue Engine</div>
+  <a class="sb-item" href="#m1-booking"><span class="sb-num">1.1</span>Patient Booking</a>
+  <a class="sb-item" href="#m2-price"><span class="sb-num">1.2</span>PriceFirst Engine</a>
+  <a class="sb-item" href="#m3-visit"><span class="sb-num">1.3</span>Doctor Home Visit</a>
+  <a class="sb-item" href="#m4-whatsapp-core"><span class="sb-num">1.4</span>WhatsApp Core</a>
+  <a class="sb-item" href="#m5-cmdctr-v1"><span class="sb-num">1.5</span>Command Center v1</a>
+
+  <div class="sb-wave sw2">▶ Wave 2 — Care Layer</div>
+  <a class="sb-item" href="#m6-emr"><span class="sb-num">2.1</span>Basic EMR</a>
+  <a class="sb-item" href="#m7-careclose"><span class="sb-num">2.2</span>CareClose Engine</a>
+  <a class="sb-item" href="#m8-dispatch"><span class="sb-num">2.3</span>Nurse / Attender Dispatch</a>
+  <a class="sb-item" href="#m9-whatsapp-full"><span class="sb-num">2.4</span>WhatsApp Full</a>
+
+  <div class="sb-wave sw3">▶ Wave 3 — Digital Services</div>
+  <a class="sb-item" href="#m10-tele"><span class="sb-num">3.1</span>Teleconsultation</a>
+  <a class="sb-item" href="#m11-smart"><span class="sb-num">3.2</span>SmartConsult</a>
+  <a class="sb-item" href="#m12-admin"><span class="sb-num">3.3</span>Admin Panel</a>
+  <a class="sb-item" href="#m13-cmdctr-full"><span class="sb-num">3.4</span>Command Center Full</a>
+
+  <div class="sb-wave sw4">▶ Wave 4 — Extensions</div>
+  <a class="sb-item" href="#m14-diagnostics"><span class="sb-num">4.1</span>Diagnostics Lite</a>
+  <a class="sb-item" href="#deployment"><span class="sb-num">4.2</span>Deployment Guide</a>
+  <a class="sb-item" href="#integrations"><span class="sb-num">4.3</span>Integration Guides</a>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main id="main">
+
+<!-- ══════════════════════════════════
+     COVER
+══════════════════════════════════ -->
+<div class="doc-section" id="intro">
+  <span class="section-anchor" id="intro-anchor"></span>
+  <div class="doc-part">Technical Reference Document</div>
+  <h1 class="doc-title">AYUSHZEN<br><span>Developer Architecture</span></h1>
+  <p class="sec-desc">This document is the single source of truth for every developer on the AYUSHZEN project. It covers system architecture, database schema, all 11 module internals, API contracts, workflows, and deployment. Read this before writing a single line of code.</p>
+
+  <div class="cover-meta">
+    <div class="cm-item"><span class="cm-label">Project</span><span class="cm-value">AYUSHZEN – Home Healthcare Platform</span></div>
+    <div class="cm-item"><span class="cm-label">Phase</span><span class="cm-value">Phase 1 (11 Core Modules)</span></div>
+    <div class="cm-item"><span class="cm-label">Strategy</span><span class="cm-value">4-Wave Priority Execution</span></div>
+    <div class="cm-item"><span class="cm-label">Timeline</span><span class="cm-value">5 Weeks to Production Go-Live</span></div>
+    <div class="cm-item"><span class="cm-label">Stack</span><span class="cm-value">Next.js 14 · FastAPI · PostgreSQL 16 · Redis · AWS</span></div>
+    <div class="cm-item"><span class="cm-label">Owner</span><span class="cm-value">MGCV Tech Pvt. Ltd. / MG³ Verse</span></div>
+  </div>
+
+  <div class="info-box info-amber">
+    <strong>READ ORDER FOR NEW DEVELOPERS:</strong> Start with §0.1 Architecture, then §0.2 Tech Stack, §0.4 Database, §0.6 Auth/RBAC. Then read modules in Wave order — do NOT jump to Wave 3 modules without understanding Wave 1 foundations. Every module builds on the previous one.
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <h3>CONTENTS</h3>
+    <div class="toc-grid">
+      <a class="toc-item" href="#architecture"><span class="ti-num">0.1</span>System Architecture</a>
+      <a class="toc-item" href="#techstack"><span class="ti-num">0.2</span>Tech Stack & Rationale</a>
+      <a class="toc-item" href="#project-structure"><span class="ti-num">0.3</span>Project Structure</a>
+      <a class="toc-item" href="#database"><span class="ti-num">0.4</span>Full Database Schema</a>
+      <a class="toc-item" href="#env-setup"><span class="ti-num">0.5</span>Environment Setup</a>
+      <a class="toc-item" href="#rbac"><span class="ti-num">0.6</span>Auth & RBAC</a>
+      <a class="toc-item" href="#m1-booking"><span class="ti-num">1.1</span>Patient Booking System</a>
+      <a class="toc-item" href="#m2-price"><span class="ti-num">1.2</span>PriceFirst Engine</a>
+      <a class="toc-item" href="#m3-visit"><span class="ti-num">1.3</span>Doctor Home Visit</a>
+      <a class="toc-item" href="#m4-whatsapp-core"><span class="ti-num">1.4</span>WhatsApp Core Automation</a>
+      <a class="toc-item" href="#m5-cmdctr-v1"><span class="ti-num">1.5</span>Command Center v1</a>
+      <a class="toc-item" href="#m6-emr"><span class="ti-num">2.1</span>Basic EMR</a>
+      <a class="toc-item" href="#m7-careclose"><span class="ti-num">2.2</span>CareClose Engine</a>
+      <a class="toc-item" href="#m8-dispatch"><span class="ti-num">2.3</span>Nurse / Attender Dispatch</a>
+      <a class="toc-item" href="#m9-whatsapp-full"><span class="ti-num">2.4</span>WhatsApp Full Automation</a>
+      <a class="toc-item" href="#m10-tele"><span class="ti-num">3.1</span>Teleconsultation</a>
+      <a class="toc-item" href="#m11-smart"><span class="ti-num">3.2</span>SmartConsult (Hybrid)</a>
+      <a class="toc-item" href="#m12-admin"><span class="ti-num">3.3</span>Admin Panel</a>
+      <a class="toc-item" href="#m13-cmdctr-full"><span class="ti-num">3.4</span>Command Center Full</a>
+      <a class="toc-item" href="#m14-diagnostics"><span class="ti-num">4.1</span>Diagnostics Lite</a>
+      <a class="toc-item" href="#deployment"><span class="ti-num">4.2</span>Deployment Guide</a>
+      <a class="toc-item" href="#integrations"><span class="ti-num">4.3</span>Integration Guides</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     0.1 SYSTEM ARCHITECTURE
+══════════════════════════════════ -->
+<div class="doc-section" id="architecture">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Section 0.1</div>
+  <h2 class="sec-h">System <span>Architecture</span></h2>
+  <p class="sec-desc">AYUSHZEN is built as a <strong>modular monolith</strong> — one codebase that is domain-separated internally, designed to split into microservices at Phase 2 without schema changes. This gives us Phase 1 delivery speed without locking us into a monolith long-term.</p>
+
+  <h3 class="sub-h">High-Level Architecture Overview</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Architecture Overview — Layer Stack</div>
+    <div class="mermaid">
+graph TB
+    subgraph USERS["👥 USER LAYER"]
+        P["📱 Patient\nWhatsApp + Browser"]
+        D["🩺 Doctor\nMobile Browser"]
+        N["👩‍⚕️ Nurse/Attender\nMobile Browser"]
+        C["🖥️ Coordinator\nDesktop Browser"]
+        A["⚙️ Admin\nDesktop Browser"]
+    end
+
+    subgraph EDGE["🌐 EDGE LAYER"]
+        CF["☁️ CloudFront CDN\nStatic Assets"]
+        NG["🔀 Nginx\nReverse Proxy + SSL"]
+        GW["🔐 API Gateway\nRBAC + Rate Limit"]
+    end
+
+    subgraph APP["⚛️ APPLICATION LAYER"]
+        FE["Next.js 14\nUnified Frontend\n/book · /doctor · /ops · /admin"]
+        BE["FastAPI Backend\n11 Domain Routers\nJWT Auth · Pydantic v2"]
+    end
+
+    subgraph ASYNC["⚙️ ASYNC LAYER"]
+        RQ["Redis Queue\nTask Broker"]
+        CW["Celery Workers\nWhatsApp · PDF · Alerts"]
+        CB["Celery Beat\nScheduled Jobs"]
+        WS["WebSocket Server\nLive GPS · SSE Feed"]
+    end
+
+    subgraph DATA["🗄️ DATA LAYER"]
+        PG["PostgreSQL 16\nRDS Multi-AZ"]
+        RD["Redis Cache\nSessions + Hot Data"]
+        S3["AWS S3\nFiles + Reports + PDFs"]
+    end
+
+    subgraph EXT["🔌 EXTERNAL APIs"]
+        WA["Meta WhatsApp\nCloud API"]
+        DC["Daily.co\nVideo SDK"]
+        RZ["Razorpay\nPayments"]
+        FB["Firebase\nOTP Auth"]
+    end
+
+    P & D & N & C & A --> CF & NG
+    CF --> FE
+    NG --> GW --> FE & BE
+    FE <-->|REST/WS| BE
+    BE --> RQ --> CW --> WA & S3
+    CB --> CW
+    BE --> WS --> C
+    BE --> PG & RD & S3
+    BE --> DC & RZ & FB
+
+    style USERS fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style EDGE fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style APP fill:#0c1825,stroke:#203550,color:#cddde8
+    style ASYNC fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style DATA fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style EXT fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    </div>
+  </div>
+
+  <h3 class="sub-h">Request Lifecycle — How a Request Flows End-to-End</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Request Lifecycle Sequence</div>
+    <div class="mermaid">
+sequenceDiagram
+    actor Patient
+    participant Browser as Next.js Browser
+    participant Nginx as Nginx Proxy
+    participant FastAPI as FastAPI Backend
+    participant Redis as Redis Cache
+    participant PG as PostgreSQL
+    participant Celery as Celery Worker
+    participant WA as WhatsApp API
+
+    Patient->>Browser: Interacts with UI
+    Browser->>Nginx: HTTPS Request + JWT
+    Nginx->>FastAPI: Forward with headers
+    FastAPI->>FastAPI: JWT Validation + RBAC Check
+    FastAPI->>Redis: Check cache (slot availability, session)
+    alt Cache HIT
+        Redis-->>FastAPI: Cached data returned
+    else Cache MISS
+        FastAPI->>PG: SQL query
+        PG-->>FastAPI: Data returned
+        FastAPI->>Redis: Store in cache (TTL 5min)
+    end
+    FastAPI->>PG: Write (if mutation)
+    FastAPI->>Celery: Enqueue async task (WA notification)
+    FastAPI-->>Browser: JSON Response
+    Celery->>WA: Send WhatsApp message
+    WA-->>Patient: Message delivered
+    </div>
+  </div>
+
+  <h3 class="sub-h">Frontend Portal Architecture</h3>
+  <p class="sec-desc" style="margin-bottom:14px;">One Next.js codebase. Four portals. Route-based access controlled by JWT role claims at middleware level.</p>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Next.js Portal Routing Architecture</div>
+    <div class="mermaid">
+graph LR
+    subgraph NEXTJS["Next.js App Router"]
+        MW["middleware.ts\nJWT role check on every route"]
+        P1["/book/**\nPatient Portal"]
+        P2["/doctor/**\nDoctor App\nmobile-first"]
+        P3["/ops/**\nCoordinator Panel"]
+        P4["/admin/**\nAdmin Panel"]
+    end
+
+    MW -->|role=patient| P1
+    MW -->|role=doctor_field| P2
+    MW -->|role=coordinator| P3
+    MW -->|role=admin| P4
+    MW -->|role=doctor_tele| P2
+    MW -->|role=nurse| P2
+
+    style NEXTJS fill:#0c1825,stroke:#203550,color:#cddde8
+    </div>
+  </div>
+
+  <h3 class="sub-h">Backend Domain Separation</h3>
+  <div class="info-box info-teal">
+    <strong>Critical Architecture Rule:</strong> Each domain (booking, visits, emr, etc.) is a self-contained Python package with its own <span class="inline-code">router.py</span>, <span class="inline-code">service.py</span>, <span class="inline-code">models.py</span>, and <span class="inline-code">schemas.py</span>. No domain may import from another domain's <span class="inline-code">service.py</span> directly — cross-domain calls go through an event system or shared utility layer. This is what enables Phase 2 microservice extraction.
+  </div>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">FastAPI Domain Package Structure</div>
+    <div class="mermaid">
+graph LR
+    subgraph FASTAPI["FastAPI Application"]
+        MAIN["main.py\nApp bootstrap\nMiddleware registration\nRouter mounting"]
+        AUTH["app/auth/\nrouter + service\nmodels + schemas"]
+        BOOK["app/bookings/\nrouter + service\nmodels + schemas"]
+        VISIT["app/visits/\nrouter + service\nmodels + schemas"]
+        EMR["app/emr/\nrouter + service\nmodels + schemas"]
+        DISP["app/dispatch/\nrouter + service\nmodels + schemas"]
+        TELE["app/teleconsult/\nrouter + service\nmodels + schemas"]
+        CARE["app/careclose/\nrouter + service\nmodels + schemas"]
+        WA["app/whatsapp/\nrouter + service\nmodels + schemas"]
+        DIAG["app/diagnostics/\nrouter + service\nmodels + schemas"]
+        DASH["app/dashboard/\nrouter + service\naggregated views"]
+        SHARED["app/shared/\ndatabase.py\ndeps.py (auth)\nutils.py\nevents.py"]
+    end
+
+    MAIN --> AUTH & BOOK & VISIT & EMR
+    MAIN --> DISP & TELE & CARE & WA & DIAG & DASH
+    AUTH & BOOK & VISIT & EMR & DISP --> SHARED
+    TELE & CARE & WA & DIAG & DASH --> SHARED
+
+    style FASTAPI fill:#0c1825,stroke:#203550,color:#cddde8
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     0.2 TECH STACK
+══════════════════════════════════ -->
+<div class="doc-section" id="techstack">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Section 0.2</div>
+  <h2 class="sec-h">Tech Stack <span>&amp; Rationale</span></h2>
+  <p class="sec-desc">Every technology choice is deliberate. Understand the "why" before using alternatives.</p>
+
+  <h3 class="sub-h">Frontend</h3>
+  <table class="doc-table">
+    <thead><tr><th>Technology</th><th>Version</th><th>Purpose</th><th>Why This, Not Alternatives</th></tr></thead>
+    <tbody>
+      <tr><td>Next.js</td><td>14 (App Router)</td><td>Main frontend framework</td><td>App Router gives us server components for fast initial loads. Single codebase for all 4 portals. Vercel deployable if needed.</td></tr>
+      <tr><td>TypeScript</td><td>5.x</td><td>Type safety across frontend</td><td>Healthcare data (PHI) must have strict types. Catches bugs at compile time, not in production on a patient's device.</td></tr>
+      <tr><td>Tailwind CSS</td><td>3.x</td><td>Utility-first styling</td><td>Fast iteration. No CSS file bloat. Works perfectly with shadcn/ui component library.</td></tr>
+      <tr><td>shadcn/ui</td><td>latest</td><td>UI component library</td><td>Unstyled, accessible components. Not a dependency — copied into project, fully customizable.</td></tr>
+      <tr><td>Zustand</td><td>4.x</td><td>Client state management</td><td>Lighter than Redux. No boilerplate. Sufficient for portal-level state (active booking, user session, live visit data).</td></tr>
+      <tr><td>React Query (TanStack)</td><td>5.x</td><td>Server state / API calls</td><td>Handles caching, refetching, optimistic updates for API data automatically. Critical for live ops dashboard.</td></tr>
+      <tr><td>i18next</td><td>23.x</td><td>Internationalization (EN+Telugu)</td><td>Mature i18n solution. Lazy-loads language files. Works with Next.js App Router.</td></tr>
+      <tr><td>Recharts</td><td>2.x</td><td>Analytics charts in dashboards</td><td>React-native charts. Lightweight. Sufficient for vitals trends and ops metrics.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">Backend</h3>
+  <table class="doc-table">
+    <thead><tr><th>Technology</th><th>Version</th><th>Purpose</th><th>Why This</th></tr></thead>
+    <tbody>
+      <tr><td>FastAPI</td><td>0.111+</td><td>REST API framework</td><td>Async-first (critical for WhatsApp webhooks + WebSocket). Auto-generates OpenAPI docs. Native Pydantic integration. Python means easy AI/ML addition in Phase 2.</td></tr>
+      <tr><td>SQLAlchemy</td><td>2.x (async)</td><td>ORM</td><td>Async SQLAlchemy with asyncpg driver for non-blocking DB queries. Mature, reliable for healthcare data.</td></tr>
+      <tr><td>Pydantic v2</td><td>2.x</td><td>Data validation &amp; schemas</td><td>Runtime validation for all API inputs/outputs. Critical for healthcare — bad data input must be rejected at API layer, not silently stored.</td></tr>
+      <tr><td>Alembic</td><td>1.x</td><td>DB migrations</td><td>Version-controlled schema changes. Never run raw SQL in production. All schema changes via migration files.</td></tr>
+      <tr><td>Celery</td><td>5.x</td><td>Async task queue</td><td>WhatsApp dispatches, PDF generation, follow-up scheduling must be async — never block an API response for them.</td></tr>
+      <tr><td>Redis (via aioredis)</td><td>7.x</td><td>Cache + Celery broker</td><td>Slot availability cache (5-min TTL), WhatsApp bot session state, Celery task broker, WebSocket pub/sub.</td></tr>
+      <tr><td>Passlib + PyJWT</td><td>latest</td><td>Auth</td><td>JWT generation/validation. Passlib for password hashing (bcrypt). Never store plain tokens in DB.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">Infrastructure</h3>
+  <table class="doc-table">
+    <thead><tr><th>Service</th><th>Config</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>AWS EC2</td><td>t3.medium × 2 (Mumbai ap-south-1)</td><td>Backend API server. Two instances behind Nginx for redundancy.</td></tr>
+      <tr><td>AWS RDS PostgreSQL</td><td>db.t3.small, Multi-AZ</td><td>Primary database. Multi-AZ ensures failover within 60s. Automated daily backups retained 7 days.</td></tr>
+      <tr><td>AWS S3</td><td>Private bucket, SSE-S3 encryption</td><td>All file storage: reports, CareClose PDFs, teleconsult recordings, document vault. Never store files on EC2 disk.</td></tr>
+      <tr><td>AWS ElastiCache Redis</td><td>cache.t3.micro</td><td>Managed Redis. Do NOT run Redis on EC2 — managed service handles failover.</td></tr>
+      <tr><td>AWS CloudFront</td><td>Distribution over S3 + EC2</td><td>CDN for static assets. Signed URLs for S3 private file access (reports, recordings).</td></tr>
+      <tr><td>Docker + Compose</td><td>Multi-container</td><td>Containerizes FastAPI + Celery + Nginx. Same compose file for dev and production.</td></tr>
+      <tr><td>GitHub Actions</td><td>CI/CD pipeline</td><td>Run tests → build Docker image → push to ECR → deploy to EC2 on push to main branch.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════
+     0.3 PROJECT STRUCTURE
+══════════════════════════════════ -->
+<div class="doc-section" id="project-structure">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Section 0.3</div>
+  <h2 class="sec-h">Project <span>Structure</span></h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div>
+      <h3 class="sub-h">Backend — FastAPI</h3>
+      <div class="folder-tree">
+<span class="ft-dir">ayushzen-backend/</span>
+├── <span class="ft-dir">app/</span>
+│   ├── <span class="ft-highlight">main.py</span>          <span class="ft-comment"># App bootstrap</span>
+│   ├── <span class="ft-dir">auth/</span>
+│   │   ├── <span class="ft-file">router.py</span>    <span class="ft-comment"># /auth/* routes</span>
+│   │   ├── <span class="ft-file">service.py</span>   <span class="ft-comment"># JWT, OTP logic</span>
+│   │   ├── <span class="ft-file">models.py</span>    <span class="ft-comment"># SQLAlchemy models</span>
+│   │   └── <span class="ft-file">schemas.py</span>   <span class="ft-comment"># Pydantic schemas</span>
+│   ├── <span class="ft-dir">bookings/</span>        <span class="ft-comment"># Same 4-file pattern</span>
+│   ├── <span class="ft-dir">visits/</span>
+│   ├── <span class="ft-dir">emr/</span>
+│   ├── <span class="ft-dir">dispatch/</span>
+│   ├── <span class="ft-dir">teleconsult/</span>
+│   ├── <span class="ft-dir">careclose/</span>
+│   ├── <span class="ft-dir">whatsapp/</span>
+│   ├── <span class="ft-dir">diagnostics/</span>
+│   ├── <span class="ft-dir">dashboard/</span>
+│   └── <span class="ft-dir">shared/</span>
+│       ├── <span class="ft-highlight">database.py</span>  <span class="ft-comment"># AsyncSession, engine</span>
+│       ├── <span class="ft-highlight">deps.py</span>      <span class="ft-comment"># get_current_user()</span>
+│       ├── <span class="ft-file">utils.py</span>
+│       ├── <span class="ft-file">events.py</span>    <span class="ft-comment"># Cross-domain events</span>
+│       └── <span class="ft-file">exceptions.py</span>
+├── <span class="ft-dir">workers/</span>
+│   ├── <span class="ft-highlight">celery_app.py</span>  <span class="ft-comment"># Celery init</span>
+│   ├── <span class="ft-file">whatsapp_tasks.py</span>
+│   ├── <span class="ft-file">careclose_tasks.py</span>
+│   └── <span class="ft-file">scheduler.py</span>   <span class="ft-comment"># Beat schedules</span>
+├── <span class="ft-dir">migrations/</span>       <span class="ft-comment"># Alembic migrations</span>
+├── <span class="ft-dir">tests/</span>
+├── <span class="ft-file">.env.example</span>
+├── <span class="ft-file">Dockerfile</span>
+└── <span class="ft-file">docker-compose.yml</span>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub-h">Frontend — Next.js</h3>
+      <div class="folder-tree">
+<span class="ft-dir">ayushzen-frontend/</span>
+├── <span class="ft-dir">src/</span>
+│   ├── <span class="ft-highlight">middleware.ts</span>    <span class="ft-comment"># Route protection</span>
+│   ├── <span class="ft-dir">app/</span>
+│   │   ├── <span class="ft-dir">book/</span>         <span class="ft-comment"># Patient portal</span>
+│   │   ├── <span class="ft-dir">doctor/</span>       <span class="ft-comment"># Doctor app</span>
+│   │   ├── <span class="ft-dir">ops/</span>          <span class="ft-comment"># Coordinator panel</span>
+│   │   └── <span class="ft-dir">admin/</span>        <span class="ft-comment"># Admin panel</span>
+│   ├── <span class="ft-dir">components/</span>
+│   │   ├── <span class="ft-dir">booking/</span>      <span class="ft-comment"># Booking wizard</span>
+│   │   ├── <span class="ft-dir">visit/</span>        <span class="ft-comment"># Visit UI</span>
+│   │   ├── <span class="ft-dir">emr/</span>          <span class="ft-comment"># Records viewer</span>
+│   │   ├── <span class="ft-dir">teleconsult/</span>  <span class="ft-comment"># Video UI</span>
+│   │   ├── <span class="ft-dir">careclose/</span>    <span class="ft-comment"># Summary UI</span>
+│   │   ├── <span class="ft-dir">dashboard/</span>    <span class="ft-comment"># Command center</span>
+│   │   └── <span class="ft-dir">ui/</span>           <span class="ft-comment"># shadcn/ui</span>
+│   ├── <span class="ft-dir">lib/</span>
+│   │   ├── <span class="ft-highlight">api.ts</span>       <span class="ft-comment"># Axios instance + interceptors</span>
+│   │   ├── <span class="ft-file">auth.ts</span>      <span class="ft-comment"># JWT helpers</span>
+│   │   └── <span class="ft-file">i18n.ts</span>      <span class="ft-comment"># i18next setup</span>
+│   ├── <span class="ft-dir">store/</span>
+│   │   ├── <span class="ft-file">authStore.ts</span>
+│   │   └── <span class="ft-file">visitStore.ts</span>
+│   └── <span class="ft-dir">locales/</span>
+│       ├── <span class="ft-file">en.json</span>
+│       └── <span class="ft-file">te.json</span>     <span class="ft-comment"># Telugu translations</span>
+├── <span class="ft-file">.env.local</span>
+└── <span class="ft-file">next.config.ts</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box info-amber" style="margin-top:20px;">
+    <strong>Naming Convention:</strong> All Python files use snake_case. All TypeScript files use camelCase for utilities, PascalCase for React components. API routes are kebab-case. Database columns are snake_case. Never deviate — consistency prevents confusion across the team.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     0.4 DATABASE SCHEMA
+══════════════════════════════════ -->
+<div class="doc-section" id="database">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Section 0.4</div>
+  <h2 class="sec-h">Database <span>Schema</span></h2>
+  <p class="sec-desc">All tables live in a single PostgreSQL schema. Every patient data table includes <span class="inline-code">company_id</span> for multi-tenancy. Soft deletes everywhere — never hard delete clinical data.</p>
+
+  <div class="info-box info-red">
+    <strong>CRITICAL DATABASE RULES — Non-Negotiable:</strong> (1) Never hard-delete records from <span class="inline-code">patients</span>, <span class="inline-code">bookings</span>, <span class="inline-code">visits</span>, <span class="inline-code">emr_*</span>, or <span class="inline-code">prescriptions</span> — use <span class="inline-code">is_deleted=true</span> soft delete only. (2) PHI fields (name, phone, address, diagnosis) get encrypted using AES-256 at application layer before DB write. (3) All timestamps in UTC. (4) Every write-heavy endpoint reads from primary DB, not read replicas.
+  </div>
+
+  <h3 class="sub-h">Entity Relationship Diagram</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Core Entity Relationships</div>
+    <div class="mermaid">
+erDiagram
+    users {
+        uuid id PK
+        string phone UK
+        string role
+        uuid company_id
+        boolean is_active
+        timestamp created_at
+    }
+    patient_profiles {
+        uuid id PK
+        uuid user_id FK
+        string name_en
+        string name_te
+        date dob
+        string blood_group
+        text allergies
+        boolean is_deleted
+    }
+    patient_addresses {
+        uuid id PK
+        uuid patient_id FK
+        string label
+        string line1
+        string city
+        string pincode
+        decimal lat
+        decimal lng
+        boolean is_default
+    }
+    providers {
+        uuid id PK
+        uuid user_id FK
+        string type
+        string license_no
+        boolean is_available
+        decimal current_lat
+        decimal current_lng
+        decimal rating
+    }
+    bookings {
+        uuid id PK
+        uuid patient_id FK
+        string service_type
+        timestamp slot_time
+        string status
+        decimal price_quoted
+        string payment_status
+        string payment_id
+        boolean is_deleted
+    }
+    dispatch_assignments {
+        uuid id PK
+        uuid booking_id FK
+        uuid provider_id FK
+        timestamp assigned_at
+        int eta_minutes
+        string status
+    }
+    visits {
+        uuid id PK
+        uuid booking_id FK
+        uuid provider_id FK
+        string status
+        timestamp arrived_at
+        timestamp completed_at
+        jsonb vitals_json
+        text soap_subjective
+        text soap_objective
+        text soap_assessment
+        text soap_plan
+    }
+    tele_sessions {
+        uuid id PK
+        uuid booking_id FK
+        string daily_room_url
+        string daily_room_name
+        timestamp started_at
+        timestamp ended_at
+        string recording_s3_key
+        jsonb smartconsult_data
+    }
+    visit_summaries {
+        uuid id PK
+        uuid visit_id FK
+        jsonb soap_compiled
+        string pdf_s3_key
+        boolean doctor_approved
+        timestamp approved_at
+        timestamp wa_sent_at
+    }
+    emr_prescriptions {
+        uuid id PK
+        uuid patient_id FK
+        uuid visit_id FK
+        jsonb medications
+        text instructions
+        uuid issued_by FK
+        timestamp issued_at
+    }
+    emr_diagnoses {
+        uuid id PK
+        uuid patient_id FK
+        uuid visit_id FK
+        string icd10_code
+        text description
+        string severity
+    }
+    lab_orders {
+        uuid id PK
+        uuid patient_id FK
+        uuid prescription_id FK
+        jsonb tests_ordered
+        string collection_type
+        timestamp collection_slot
+        string status
+    }
+    lab_reports {
+        uuid id PK
+        uuid order_id FK
+        string lab_name
+        string s3_key
+        timestamp reported_at
+        boolean wa_shared
+    }
+    whatsapp_log {
+        uuid id PK
+        string to_phone
+        string template_name
+        string wa_message_id
+        string status
+        timestamp sent_at
+    }
+
+    users ||--o| patient_profiles : "has profile"
+    users ||--o| providers : "is provider"
+    patient_profiles ||--o{ patient_addresses : "has addresses"
+    patient_profiles ||--o{ bookings : "makes"
+    bookings ||--o| dispatch_assignments : "assigned"
+    dispatch_assignments }o--|| providers : "assigned to"
+    bookings ||--o| visits : "becomes"
+    bookings ||--o| tele_sessions : "or teleconsult"
+    visits ||--o| visit_summaries : "generates"
+    visits ||--o{ emr_prescriptions : "produces"
+    visits ||--o{ emr_diagnoses : "records"
+    emr_prescriptions ||--o{ lab_orders : "triggers"
+    lab_orders ||--o{ lab_reports : "receives"
+    </div>
+  </div>
+
+  <h3 class="sub-h">Key Table Definitions</h3>
+  <pre><code><span class="c">-- Core user/auth tables</span>
+<span class="k">CREATE TABLE</span> <span class="t">users</span> (
+    id          UUID <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    phone       VARCHAR(<span class="n">15</span>) <span class="k">UNIQUE NOT NULL</span>,  <span class="c">-- E.164 format: +91XXXXXXXXXX</span>
+    role        VARCHAR(<span class="n">30</span>) <span class="k">NOT NULL</span>,           <span class="c">-- patient|doctor_field|doctor_tele|nurse|coordinator|admin</span>
+    company_id  UUID <span class="k">NOT NULL</span>,                 <span class="c">-- Multi-tenant isolation</span>
+    is_active   BOOLEAN <span class="k">DEFAULT</span> <span class="k">TRUE</span>,
+    created_at  TIMESTAMPTZ <span class="k">DEFAULT NOW</span>()
+);
+
+<span class="k">CREATE TABLE</span> <span class="t">bookings</span> (
+    id              UUID <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    patient_id      UUID <span class="k">NOT NULL REFERENCES</span> patient_profiles(id),
+    service_type    VARCHAR(<span class="n">30</span>) <span class="k">NOT NULL</span>,  <span class="c">-- home_visit|teleconsult|nurse|smartconsult</span>
+    slot_time       TIMESTAMPTZ <span class="k">NOT NULL</span>,
+    status          VARCHAR(<span class="n">20</span>) <span class="k">DEFAULT</span> <span class="s">'pending'</span>,
+                    <span class="c">-- pending→confirmed→in_progress→completed|cancelled</span>
+    price_quoted    NUMERIC(<span class="n">10</span>,<span class="n">2</span>) <span class="k">NOT NULL</span>,   <span class="c">-- LOCKED at booking time. Never changes.</span>
+    payment_status  VARCHAR(<span class="n">20</span>) <span class="k">DEFAULT</span> <span class="s">'pending'</span>,
+    payment_id      VARCHAR(<span class="n">100</span>),              <span class="c">-- Razorpay order ID</span>
+    address_id      UUID <span class="k">REFERENCES</span> patient_addresses(id),
+    notes           TEXT,
+    is_deleted      BOOLEAN <span class="k">DEFAULT FALSE</span>,    <span class="c">-- SOFT DELETE ONLY</span>
+    created_at      TIMESTAMPTZ <span class="k">DEFAULT NOW</span>()
+);
+
+<span class="k">CREATE TABLE</span> <span class="t">visits</span> (
+    id              UUID <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    booking_id      UUID <span class="k">NOT NULL REFERENCES</span> bookings(id),
+    provider_id     UUID <span class="k">NOT NULL REFERENCES</span> providers(id),
+    status          VARCHAR(<span class="n">20</span>) <span class="k">DEFAULT</span> <span class="s">'assigned'</span>,
+                    <span class="c">-- assigned→accepted→en_route→arrived→in_progress→completed</span>
+    arrived_at      TIMESTAMPTZ,
+    completed_at    TIMESTAMPTZ,
+    vitals_json     JSONB,  <span class="c">-- {bp:"120/80", spo2:98, pulse:72, temp:98.6, weight:65, rr:16}</span>
+    soap_subjective TEXT,   <span class="c">-- Patient's complaint in their words</span>
+    soap_objective  TEXT,   <span class="c">-- Clinical findings (vitals, exam)</span>
+    soap_assessment TEXT,   <span class="c">-- Diagnosis</span>
+    soap_plan       TEXT,   <span class="c">-- Treatment plan, prescriptions, follow-up</span>
+    location_log    JSONB,  <span class="c">-- [{lat,lng,ts}, ...] GPS breadcrumbs</span>
+    created_at      TIMESTAMPTZ <span class="k">DEFAULT NOW</span>()
+);</code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     0.5 ENVIRONMENT SETUP
+══════════════════════════════════ -->
+<div class="doc-section" id="env-setup">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Section 0.5</div>
+  <h2 class="sec-h">Environment <span>Setup</span></h2>
+
+  <h3 class="sub-h">Backend .env Variables</h3>
+  <pre><code><span class="c"># ── DATABASE ──────────────────────────────────────</span>
+<span class="t">DATABASE_URL</span>=postgresql+asyncpg://ayushzen:password@rds-host:5432/ayushzen
+<span class="t">REDIS_URL</span>=redis://elasticache-host:6379/0
+
+<span class="c"># ── AUTH ──────────────────────────────────────────</span>
+<span class="t">JWT_SECRET</span>=64-character-random-string-never-commit-this
+<span class="t">JWT_ALGORITHM</span>=HS256
+<span class="t">JWT_EXPIRE_MINUTES</span>=60
+<span class="t">JWT_REFRESH_EXPIRE_DAYS</span>=30
+<span class="t">FIREBASE_PROJECT_ID</span>=ayushzen-firebase
+<span class="t">FIREBASE_PRIVATE_KEY_PATH</span>=/secrets/firebase-key.json
+
+<span class="c"># ── AWS ───────────────────────────────────────────</span>
+<span class="t">AWS_ACCESS_KEY_ID</span>=AKIA...
+<span class="t">AWS_SECRET_ACCESS_KEY</span>=...
+<span class="t">AWS_REGION</span>=ap-south-1
+<span class="t">S3_BUCKET</span>=ayushzen-files-prod
+<span class="t">CLOUDFRONT_DOMAIN</span>=dXXXXX.cloudfront.net
+
+<span class="c"># ── WHATSAPP ──────────────────────────────────────</span>
+<span class="t">WA_PHONE_NUMBER_ID</span>=123456789          <span class="c"># From Meta Business Suite</span>
+<span class="t">WA_ACCESS_TOKEN</span>=EAAxxxxxxxx           <span class="c"># System user permanent token</span>
+<span class="t">WA_VERIFY_TOKEN</span>=your-webhook-secret   <span class="c"># For webhook verification</span>
+<span class="t">WA_API_VERSION</span>=v19.0
+
+<span class="c"># ── PAYMENTS ──────────────────────────────────────</span>
+<span class="t">RAZORPAY_KEY_ID</span>=rzp_live_xxx
+<span class="t">RAZORPAY_KEY_SECRET</span>=xxx
+<span class="t">RAZORPAY_WEBHOOK_SECRET</span>=xxx
+
+<span class="c"># ── VIDEO ─────────────────────────────────────────</span>
+<span class="t">DAILY_API_KEY</span>=xxx
+<span class="t">DAILY_DOMAIN</span>=ayushzen.daily.co
+
+<span class="c"># ── ENCRYPTION ────────────────────────────────────</span>
+<span class="t">PHI_ENCRYPTION_KEY</span>=32-byte-base64-encoded-aes-key  <span class="c"># For PHI field encryption</span>
+
+<span class="c"># ── ENVIRONMENT ───────────────────────────────────</span>
+<span class="t">ENVIRONMENT</span>=production           <span class="c"># development|staging|production</span>
+<span class="t">COMPANY_ID</span>=uuid-of-ayushzen-tenant <span class="c"># Default company for Phase 1</span></code></pre>
+
+  <h3 class="sub-h">Local Development Setup</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Clone & Install Backend</h4>
+        <pre><code>git clone https://github.com/mgcvtech/ayushzen-backend
+cd ayushzen-backend
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env  <span class="c"># Fill in dev values</span></code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Start Local Services (Docker)</h4>
+        <pre><code>docker-compose up -d postgres redis  <span class="c"># Start only DB + Redis locally</span>
+alembic upgrade head                  <span class="c"># Run all migrations</span>
+python -m app.shared.seed             <span class="c"># Seed test data + admin user</span></code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Start Backend</h4>
+        <pre><code>uvicorn app.main:app --reload --port 8000
+<span class="c"># API docs at: http://localhost:8000/docs</span>
+<span class="c"># In another terminal, start Celery worker:</span>
+celery -A workers.celery_app worker --loglevel=info</code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Start Frontend</h4>
+        <pre><code>cd ../ayushzen-frontend
+npm install
+cp .env.local.example .env.local
+npm run dev  <span class="c"># http://localhost:3000</span></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     0.6 AUTH & RBAC
+══════════════════════════════════ -->
+<div class="doc-section" id="rbac">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Section 0.6 · Platform Layer · Build This First</div>
+  <h2 class="sec-h">Auth <span>&amp; RBAC</span></h2>
+  <p class="sec-desc">Authentication is the foundation. Every other module depends on it. Build and test this completely before starting any other module. If auth is wrong, every module breaks.</p>
+
+  <h3 class="sub-h">Authentication Flow</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">OTP Login Flow — Patient Auth</div>
+    <div class="mermaid">
+sequenceDiagram
+    actor Patient
+    participant FE as Next.js
+    participant BE as FastAPI
+    participant FB as Firebase Auth
+    participant DB as PostgreSQL
+    participant RD as Redis
+
+    Patient->>FE: Enter phone number
+    FE->>BE: POST /auth/send-otp {phone}
+    BE->>FB: createPhoneAuthSession(phone)
+    FB-->>Patient: SMS OTP sent
+    FB-->>BE: session_id returned
+    BE->>RD: Store session_id → phone mapping (TTL 10min)
+    BE-->>FE: {session_id, expires_in: 600}
+    FE-->>Patient: Show OTP input screen
+
+    Patient->>FE: Enter 6-digit OTP
+    FE->>BE: POST /auth/verify-otp {session_id, otp}
+    BE->>FB: verifyPhoneAuth(session_id, otp)
+    FB-->>BE: verified: true / false
+    alt OTP Valid
+        BE->>DB: Find or create user by phone
+        BE->>BE: Generate JWT (role claim) + Refresh Token
+        BE->>DB: Store refresh_token hash
+        BE-->>FE: {access_token, refresh_token, user}
+        FE->>FE: Store tokens, redirect to role portal
+    else OTP Invalid
+        BE-->>FE: 401 Invalid OTP
+        FE-->>Patient: Error message
+    end
+    </div>
+  </div>
+
+  <h3 class="sub-h">JWT Structure</h3>
+  <pre><code><span class="c"># JWT Payload — what gets packed into every token</span>
+{
+  <span class="s">"sub"</span>: <span class="s">"user-uuid"</span>,              <span class="c"># User ID</span>
+  <span class="s">"role"</span>: <span class="s">"doctor_field"</span>,           <span class="c"># Role for RBAC</span>
+  <span class="s">"company_id"</span>: <span class="s">"company-uuid"</span>,    <span class="c"># Multi-tenant scope</span>
+  <span class="s">"phone"</span>: <span class="s">"+919876543210"</span>,          <span class="c"># For quick identification</span>
+  <span class="s">"exp"</span>: <span class="n">1735689600</span>,                 <span class="c"># Access token: 60 min</span>
+  <span class="s">"iat"</span>: <span class="n">1735686000</span>
+}
+
+<span class="c"># Roles — EXACTLY these 6 strings, no others</span>
+<span class="t">ROLES</span> = [
+    <span class="s">"patient"</span>,        <span class="c"># Books services, views own records</span>
+    <span class="s">"doctor_field"</span>,   <span class="c"># Handles home visits, writes SOAP/Rx</span>
+    <span class="s">"doctor_tele"</span>,    <span class="c"># Teleconsult + SmartConsult senior doctor</span>
+    <span class="s">"nurse"</span>,          <span class="c"># Dispatched for nursing care</span>
+    <span class="s">"coordinator"</span>,    <span class="c"># Ops panel, assigns providers, monitors SLAs</span>
+    <span class="s">"admin"</span>           <span class="c"># Full access, configure prices/settings</span>
+]</code></pre>
+
+  <h3 class="sub-h">RBAC Dependency — How to Use in Every Route</h3>
+  <pre><code><span class="c"># app/shared/deps.py — Import this in every protected route</span>
+<span class="k">from</span> fastapi <span class="k">import</span> Depends, HTTPException
+<span class="k">from</span> fastapi.security <span class="k">import</span> HTTPBearer
+
+security = HTTPBearer()
+
+<span class="k">async def</span> <span class="f">get_current_user</span>(token = Depends(security), db = Depends(get_db)):
+    <span class="s">"""Decodes JWT and returns user. Raises 401 if invalid."""</span>
+    payload = verify_jwt(token.credentials)
+    user = await db.get(User, payload[<span class="s">"sub"</span>])
+    <span class="k">if not</span> user <span class="k">or not</span> user.is_active:
+        <span class="k">raise</span> HTTPException(<span class="n">401</span>, <span class="s">"User not found or inactive"</span>)
+    <span class="k">return</span> user
+
+<span class="k">def</span> <span class="f">require_roles</span>(*roles: str):
+    <span class="s">"""Role guard factory. Use as FastAPI dependency."""</span>
+    <span class="k">async def</span> <span class="f">checker</span>(user = Depends(get_current_user)):
+        <span class="k">if</span> user.role <span class="k">not in</span> roles:
+            <span class="k">raise</span> HTTPException(<span class="n">403</span>, <span class="s">f"Role '{user.role}' cannot access this endpoint"</span>)
+        <span class="k">return</span> user
+    <span class="k">return</span> checker
+
+<span class="c"># ── Usage in any router ──────────────────────────────────────</span>
+<span class="k">from</span> app.shared.deps <span class="k">import</span> require_roles
+
+<span class="f">@router.post</span>(<span class="s">"/visits/{visit_id}/complete"</span>)
+<span class="k">async def</span> <span class="f">complete_visit</span>(
+    visit_id: UUID,
+    <span class="c"># Only field doctors can mark visits complete</span>
+    current_user = Depends(require_roles(<span class="s">"doctor_field"</span>, <span class="s">"nurse"</span>)),
+    db = Depends(get_db)
+):
+    ...</code></pre>
+
+  <h3 class="sub-h">Next.js Route Protection (Middleware)</h3>
+  <pre><code><span class="c">// middleware.ts — Runs on every request before page renders</span>
+<span class="k">import</span> { NextResponse } <span class="k">from</span> <span class="s">'next/server'</span>
+<span class="k">import</span> { jwtVerify } <span class="k">from</span> <span class="s">'jose'</span>
+
+<span class="k">const</span> ROLE_REDIRECT: Record&lt;string, string&gt; = {
+  patient:       <span class="s">'/book'</span>,
+  doctor_field:  <span class="s">'/doctor'</span>,
+  doctor_tele:   <span class="s">'/doctor'</span>,
+  nurse:         <span class="s">'/doctor'</span>,   <span class="c">// Nurses use same mobile UI</span>
+  coordinator:   <span class="s">'/ops'</span>,
+  admin:         <span class="s">'/admin'</span>,
+}
+
+<span class="k">export async function</span> <span class="f">middleware</span>(request) {
+  <span class="k">const</span> token = request.cookies.get(<span class="s">'access_token'</span>)?.value
+  <span class="k">if</span> (!token) <span class="k">return</span> NextResponse.redirect(<span class="k">new</span> URL(<span class="s">'/login'</span>, request.url))
+
+  <span class="k">try</span> {
+    <span class="k">const</span> { payload } = <span class="k">await</span> jwtVerify(token, JWT_SECRET)
+    <span class="k">const</span> allowedBase = ROLE_REDIRECT[payload.role]
+    <span class="c">// Block access to wrong portal for this role</span>
+    <span class="k">if</span> (!request.nextUrl.pathname.startsWith(allowedBase)) {
+      <span class="k">return</span> NextResponse.redirect(<span class="k">new</span> URL(allowedBase, request.url))
+    }
+  } <span class="k">catch</span> {
+    <span class="k">return</span> NextResponse.redirect(<span class="k">new</span> URL(<span class="s">'/login'</span>, request.url))
+  }
+}</code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 1 — M1: PATIENT BOOKING
+══════════════════════════════════ -->
+<div class="doc-section" id="m1-booking">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 1 · Module 1.1 · Weeks 1–2</div>
+  <div class="wave-tag wt1">▶ WAVE 1 — Revenue Engine</div>
+  <h2 class="sec-h">Patient <span>Booking System</span></h2>
+  <p class="sec-desc">The most critical module — this is the entry point for all revenue. A patient must be able to select a service, see the price (PriceFirst), pick a slot, pay, and receive WhatsApp confirmation. If this is broken, nothing else matters.</p>
+
+  <div class="tag-row">
+    <span class="tag tag-teal">Week 1 Priority</span>
+    <span class="tag tag-blue">Razorpay Integration</span>
+    <span class="tag tag-blue">Slot Engine</span>
+    <span class="tag tag-amber">WhatsApp Trigger</span>
+  </div>
+
+  <h3 class="sub-h">Booking State Machine</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Booking Lifecycle — State Transitions</div>
+    <div class="mermaid">
+stateDiagram-v2
+    [*] --> pending : Patient submits booking form
+    pending --> payment_initiated : Razorpay checkout opened
+    payment_initiated --> confirmed : Razorpay webhook payment.captured
+    payment_initiated --> payment_failed : Razorpay webhook payment.failed
+    payment_failed --> [*] : Booking abandoned (soft delete after 24h)
+    confirmed --> in_progress : Provider marks visit started
+    confirmed --> cancelled : Patient cancels (T-2hr rule)
+    confirmed --> cancelled : Coordinator cancels (full refund)
+    in_progress --> completed : Provider marks visit complete
+    completed --> [*]
+    cancelled --> [*]
+
+    note right of confirmed : WhatsApp sent on transition\nto confirmed state
+    note right of completed : CareClose triggered
+    </div>
+  </div>
+
+  <h3 class="sub-h">Booking Creation Flow</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Full Booking Creation Sequence</div>
+    <div class="mermaid">
+sequenceDiagram
+    actor Patient
+    participant FE as Next.js /book
+    participant BE as FastAPI
+    participant RD as Redis
+    participant PG as PostgreSQL
+    participant RZ as Razorpay
+    participant CQ as Celery Queue
+    participant WA as WhatsApp
+
+    Patient->>FE: Select service type
+    FE->>BE: GET /pricing/quote?service=home_visit&zone=warangal
+    BE->>PG: SELECT price_rules WHERE service AND zone
+    BE-->>FE: {base: 500, travel: 100, platform: 50, total: 650}
+
+    Patient->>FE: Select date/time slot
+    FE->>BE: GET /bookings/slots?service=home_visit&date=2025-05-01
+    BE->>RD: GET slot_availability:home_visit:2025-05-01
+    alt Cached
+        RD-->>BE: Slot data
+    else Not cached
+        BE->>PG: SELECT available slots
+        BE->>RD: SET slot_availability:... TTL 300s
+    end
+    BE-->>FE: [{slot_id, time, available: true}, ...]
+
+    Patient->>FE: Confirm booking details
+    FE->>BE: POST /bookings/create
+    Note over BE: Validate slot still available\nLock slot in Redis (5min TTL)\nCreate booking in DB (status=pending)
+    BE->>RD: SET slot_lock:{slot_id} TTL 300s
+    BE->>PG: INSERT bookings (status=pending)
+    BE->>RZ: Create Razorpay order
+    RZ-->>BE: {order_id, amount, currency}
+    BE-->>FE: {booking_id, razorpay_order_id, price_breakdown}
+
+    Patient->>FE: Complete payment (Razorpay modal)
+    FE->>RZ: Payment submitted
+    RZ-->>BE: POST /webhooks/razorpay (payment.captured)
+    Note over BE: Verify signature\nUpdate booking status=confirmed\nRelease slot lock
+    BE->>PG: UPDATE bookings SET status=confirmed
+    BE->>RD: DEL slot_lock:{slot_id}
+    BE->>CQ: Enqueue send_booking_confirmation_wa(booking_id)
+    CQ->>WA: Template: booking_confirmed with details
+    WA-->>Patient: WhatsApp message received
+    BE-->>FE: 200 OK (confirmation page)
+    </div>
+  </div>
+
+  <h3 class="sub-h">API Endpoints</h3>
+  <div class="api-block">
+    <div class="api-header"><span class="method m-post">POST</span><span class="api-path">/api/v1/bookings/create</span><span class="api-desc">Create a new booking</span></div>
+    <div class="api-body">
+      <p>Creates booking in <span class="inline-code">pending</span> status, locks slot in Redis for 5 minutes, creates Razorpay order. Returns Razorpay checkout data.</p>
+      <div class="param-row"><span class="param-name">service_type</span><span class="param-type">string</span><span class="param-desc">Enum: home_visit | teleconsult | nurse | smartconsult</span></div>
+      <div class="param-row"><span class="param-name">slot_time</span><span class="param-type">datetime</span><span class="param-desc">ISO 8601 UTC. Must be a valid available slot from /bookings/slots</span></div>
+      <div class="param-row"><span class="param-name">address_id</span><span class="param-type">UUID</span><span class="param-desc">Required for home_visit and nurse. Must belong to authenticated patient.</span></div>
+      <div class="param-row"><span class="param-name">notes</span><span class="param-type">string?</span><span class="param-desc">Optional patient notes for the provider. Max 500 chars.</span></div>
+    </div>
+  </div>
+  <div class="api-block">
+    <div class="api-header"><span class="method m-get">GET</span><span class="api-path">/api/v1/bookings/slots</span><span class="api-desc">Get available time slots</span></div>
+    <div class="api-body">
+      <div class="param-row"><span class="param-name">service_type</span><span class="param-type">string</span><span class="param-desc">Required. Filters by provider type availability.</span></div>
+      <div class="param-row"><span class="param-name">date</span><span class="param-type">date</span><span class="param-desc">Required. YYYY-MM-DD. Returns slots for this date only.</span></div>
+    </div>
+  </div>
+  <div class="api-block">
+    <div class="api-header"><span class="method m-get">GET</span><span class="api-path">/api/v1/bookings/{booking_id}</span><span class="api-desc">Get booking details</span></div>
+    <div class="api-body"><p>Returns full booking with provider info (if assigned) and payment status. Patient can only access own bookings. Coordinator sees all.</p></div>
+  </div>
+  <div class="api-block">
+    <div class="api-header"><span class="method m-patch">PATCH</span><span class="api-path">/api/v1/bookings/{booking_id}/cancel</span><span class="api-desc">Cancel booking</span></div>
+    <div class="api-body"><p>Cancellation allowed only if <span class="inline-code">slot_time - now() > 2 hours</span>. Triggers Razorpay refund and WhatsApp notification. Sets <span class="inline-code">status=cancelled, is_deleted=false</span> (keep record).</p></div>
+  </div>
+
+  <h3 class="sub-h">Service Layer Implementation</h3>
+  <pre><code><span class="c"># app/bookings/service.py</span>
+<span class="k">class</span> <span class="t">BookingService</span>:
+    <span class="k">async def</span> <span class="f">create_booking</span>(self, db, redis, data: BookingCreate, patient_id: UUID):
+        <span class="c"># Step 1: Get fresh price quote (never trust client-side price)</span>
+        price = <span class="k">await</span> PriceService.calculate(data.service_type, data.address_id)
+
+        <span class="c"># Step 2: Verify slot is available (check Redis first)</span>
+        slot_lock_key = <span class="s">f"slot_lock:{data.slot_time.isoformat()}"</span>
+        locked = <span class="k">await</span> redis.get(slot_lock_key)
+        <span class="k">if</span> locked:
+            <span class="k">raise</span> HTTPException(<span class="n">409</span>, <span class="s">"Slot no longer available"</span>)
+
+        <span class="c"># Step 3: Create booking record</span>
+        booking = Booking(
+            patient_id=patient_id,
+            service_type=data.service_type,
+            slot_time=data.slot_time,
+            status=<span class="s">"pending"</span>,
+            price_quoted=price.total,  <span class="c"># LOCKED forever</span>
+            address_id=data.address_id
+        )
+        db.add(booking)
+        <span class="k">await</span> db.flush()  <span class="c"># Get UUID without committing</span>
+
+        <span class="c"># Step 4: Lock slot in Redis for 5 minutes</span>
+        <span class="k">await</span> redis.setex(slot_lock_key, <span class="n">300</span>, str(booking.id))
+
+        <span class="c"># Step 5: Create Razorpay order</span>
+        rz_order = razorpay_client.order.create({
+            <span class="s">"amount"</span>: <span class="f">int</span>(price.total * <span class="n">100</span>),  <span class="c"># Razorpay uses paise</span>
+            <span class="s">"currency"</span>: <span class="s">"INR"</span>,
+            <span class="s">"receipt"</span>: str(booking.id)
+        })
+        booking.payment_id = rz_order[<span class="s">"id"</span>]
+        <span class="k">await</span> db.commit()
+
+        <span class="k">return</span> BookingCreateResponse(
+            booking_id=booking.id,
+            razorpay_order_id=rz_order[<span class="s">"id"</span>],
+            price_breakdown=price
+        )
+
+    <span class="k">async def</span> <span class="f">handle_payment_success</span>(self, db, redis, razorpay_order_id: str):
+        <span class="c"># Called from Razorpay webhook handler AFTER signature verification</span>
+        booking = <span class="k">await</span> db.execute(
+            select(Booking).where(Booking.payment_id == razorpay_order_id)
+        )
+        booking.status = <span class="s">"confirmed"</span>
+        booking.payment_status = <span class="s">"paid"</span>
+        <span class="k">await</span> db.commit()
+
+        <span class="c"># Release slot lock + trigger WhatsApp</span>
+        slot_lock_key = <span class="s">f"slot_lock:{booking.slot_time.isoformat()}"</span>
+        <span class="k">await</span> redis.delete(slot_lock_key)
+        send_booking_confirmation_wa.delay(str(booking.id))  <span class="c"># Celery task</span></code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 1 — M2: PRICEFIRST
+══════════════════════════════════ -->
+<div class="doc-section" id="m2-price">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 1 · Module 1.2</div>
+  <div class="wave-tag wt1">▶ WAVE 1 — Revenue Engine</div>
+  <h2 class="sec-h">PriceFirst <span>Engine</span></h2>
+  <p class="sec-desc">Every service price must be shown before the patient commits. This builds trust and is non-negotiable for patient adoption.</p>
+
+  <h3 class="sub-h">Pricing Calculation Logic</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">PriceFirst Calculation Flow</div>
+    <div class="mermaid">
+flowchart TD
+    A[Patient selects service + address] --> B[GET /pricing/quote]
+    B --> C{Load price_rules from DB}
+    C --> D[Base fare by service_type]
+    D --> E{Zone-based travel surcharge}
+    E -->|Within 5km| F[No travel surcharge]
+    E -->|5-15km| G[Add ₹50 surcharge]
+    E -->|15km+| H[Add ₹100+ surcharge]
+    F & G & H --> I{Time-of-day multiplier}
+    I -->|9am-6pm Normal hours| J[1.0x]
+    I -->|6pm-10pm Evening| K[1.2x]
+    I -->|10pm-9am Night/Emergency| L[1.5x]
+    J & K & L --> M[Apply doctor tier premium\nGeneral=0 · Specialist=+₹200 · Senior=+₹500]
+    M --> N[Add platform fee ₹50]
+    N --> O[Apply coupon if valid]
+    O --> P[Return price_breakdown JSON\nLock this price to booking]
+
+    style A fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style P fill:#0c1825,stroke:#00cfa8,color:#00cfa8
+    </div>
+  </div>
+
+  <h3 class="sub-h">Database Tables</h3>
+  <pre><code><span class="k">CREATE TABLE</span> <span class="t">price_rules</span> (
+    id              UUID <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    service_type    VARCHAR(<span class="n">30</span>) <span class="k">NOT NULL</span>,   <span class="c">-- home_visit|teleconsult|nurse|smartconsult</span>
+    doctor_tier     VARCHAR(<span class="n">20</span>),             <span class="c">-- general|specialist|senior (null for nurse/tele)</span>
+    zone_name       VARCHAR(<span class="n">50</span>),             <span class="c">-- warangal_central|warangal_outer|etc</span>
+    base_fare       NUMERIC(<span class="n">10</span>,<span class="n">2</span>) <span class="k">NOT NULL</span>,
+    travel_surcharge NUMERIC(<span class="n">10</span>,<span class="n">2</span>) <span class="k">DEFAULT</span> <span class="n">0</span>,
+    evening_multiplier NUMERIC(<span class="n">4</span>,<span class="n">2</span>) <span class="k">DEFAULT</span> <span class="n">1.2</span>,
+    night_multiplier   NUMERIC(<span class="n">4</span>,<span class="n">2</span>) <span class="k">DEFAULT</span> <span class="n">1.5</span>,
+    platform_fee    NUMERIC(<span class="n">10</span>,<span class="n">2</span>) <span class="k">DEFAULT</span> <span class="n">50</span>,
+    is_active       BOOLEAN <span class="k">DEFAULT TRUE</span>,
+    updated_by      UUID <span class="k">REFERENCES</span> users(id),
+    updated_at      TIMESTAMPTZ <span class="k">DEFAULT NOW</span>()
+);
+
+<span class="k">CREATE TABLE</span> <span class="t">promo_codes</span> (
+    id              UUID <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    code            VARCHAR(<span class="n">20</span>) <span class="k">UNIQUE NOT NULL</span>,
+    discount_type   VARCHAR(<span class="n">10</span>) <span class="k">NOT NULL</span>,  <span class="c">-- flat|percentage</span>
+    discount_value  NUMERIC(<span class="n">10</span>,<span class="n">2</span>) <span class="k">NOT NULL</span>,
+    max_uses        INT,
+    used_count      INT <span class="k">DEFAULT</span> <span class="n">0</span>,
+    valid_until     TIMESTAMPTZ,
+    is_active       BOOLEAN <span class="k">DEFAULT TRUE</span>
+);</code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 1 — M3: DOCTOR HOME VISIT
+══════════════════════════════════ -->
+<div class="doc-section" id="m3-visit">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 1 · Module 1.3</div>
+  <div class="wave-tag wt1">▶ WAVE 1 — Revenue Engine</div>
+  <h2 class="sec-h">Doctor <span>Home Visit Module</span></h2>
+  <p class="sec-desc">Manages the full lifecycle of a doctor's home visit: from assignment through GPS tracking to SOAP notes, prescription, and visit completion that triggers CareClose.</p>
+
+  <h3 class="sub-h">Visit Status State Machine</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Visit Status Flow with Side Effects</div>
+    <div class="mermaid">
+stateDiagram-v2
+    [*] --> assigned : Booking confirmed,\nCoordinator assigns doctor
+    assigned --> accepted : Doctor taps "Accept Visit"\nWA sent: visit accepted
+    accepted --> en_route : Doctor taps "En Route"\nGPS tracking starts\nWA sent: doctor on way + ETA
+    en_route --> arrived : Doctor taps "Arrived"\nGPS stops\nWA sent: doctor arrived
+    arrived --> in_progress : Doctor taps "Start Visit"
+    in_progress --> completed : Doctor taps "Complete Visit"\nSOAP notes required\nPrescription optional\nCareClose triggered
+    in_progress --> escalated : Doctor taps "Escalate"\nCoordinator alerted
+    escalated --> in_progress : Coordinator resolves
+    assigned --> cancelled : Coordinator cancels
+    accepted --> cancelled : Coordinator cancels
+    </div>
+  </div>
+
+  <h3 class="sub-h">Doctor Mobile App — Component Flow</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Doctor App Navigation & Screen Flow</div>
+    <div class="mermaid">
+flowchart TD
+    LOGIN["Login / OTP\n/doctor/login"] --> HOME["Today's Visits List\n/doctor/visits\nSorted by slot_time"]
+    HOME --> DETAIL["Visit Detail\n/doctor/visits/id\nPatient info + history"]
+    DETAIL --> MAP["Navigate to Patient\nGoogle Maps deeplink\nlat/lng from address"]
+    MAP --> STATUS_UPDATE["Status Update Buttons\nAccept→EnRoute→Arrived→Start"]
+    STATUS_UPDATE --> VITALS["Vitals Entry Form\nBP/SpO2/Pulse/Temp/Weight/RR/Glucose\nAll optional except at least 2 fields"]
+    VITALS --> SOAP["SOAP Notes\nSubjective/Objective/Assessment/Plan\nAll 4 fields required for completion"]
+    SOAP --> RX["Prescription Writer\nSearch drug database\nAdd dose+frequency+duration"]
+    RX --> LAB["Order Lab Tests\n(Optional)\nLinks to Diagnostics module"]
+    LAB --> COMPLETE["Mark Visit Complete\nValidates SOAP filled\nTriggers CareClose"]
+    COMPLETE --> HOME
+
+    style LOGIN fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style COMPLETE fill:#0c1825,stroke:#00cfa8,color:#00cfa8
+    </div>
+  </div>
+
+  <h3 class="sub-h">GPS Location Tracking Implementation</h3>
+  <pre><code><span class="c">// doctor app — GPS tracking during en_route status</span>
+<span class="c">// Runs in background, sends location every 5 minutes to backend</span>
+<span class="k">const</span> <span class="f">startLocationTracking</span> = <span class="k">async</span> (visitId: string) => {
+  <span class="k">const</span> watchId = navigator.geolocation.watchPosition(
+    <span class="k">async</span> (pos) => {
+      <span class="k">await</span> api.post(<span class="s">`/visits/<span class="k">${visitId}</span>/location`</span>, {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+        timestamp: <span class="k">new</span> Date().toISOString()
+      })
+    },
+    (err) => console.error(<span class="s">'GPS error'</span>, err),
+    { maximumAge: <span class="n">60000</span>, timeout: <span class="n">30000</span>, enableHighAccuracy: <span class="k">true</span> }
+  )
+  <span class="k">return</span> () => navigator.geolocation.clearWatch(watchId)
+}
+
+<span class="c"># backend — /visits/{visit_id}/location</span>
+<span class="c"># Appends to location_log JSONB, also broadcasts via WebSocket to Command Center</span>
+<span class="f">@router.post</span>(<span class="s">"/visits/{visit_id}/location"</span>)
+<span class="k">async def</span> <span class="f">update_location</span>(visit_id: UUID, loc: LocationUpdate,
+                          user = Depends(require_roles(<span class="s">"doctor_field"</span>, <span class="s">"nurse"</span>))):
+    <span class="k">await</span> db.execute(
+        update(Visit)
+        .where(Visit.id == visit_id)
+        .values(location_log=func.jsonb_insert(
+            Visit.location_log, <span class="s">'{-1}'</span>,
+            json.dumps({<span class="s">"lat"</span>: loc.lat, <span class="s">"lng"</span>: loc.lng, <span class="s">"ts"</span>: loc.timestamp})
+        ))
+    )
+    <span class="c"># Broadcast to all coordinator WebSocket connections</span>
+    <span class="k">await</span> ws_manager.broadcast_to_role(
+        role=<span class="s">"coordinator"</span>,
+        event=<span class="s">"visit_location_updated"</span>,
+        data={<span class="s">"visit_id"</span>: str(visit_id), <span class="s">"lat"</span>: loc.lat, <span class="s">"lng"</span>: loc.lng}
+    )</code></pre>
+
+  <h3 class="sub-h">SOAP + Vitals Schema</h3>
+  <pre><code><span class="c"># Pydantic schema for visit completion — ALL fields validated</span>
+<span class="k">class</span> <span class="t">VitalsInput</span>(BaseModel):
+    bp_systolic:  Optional[int]   <span class="c"># mmHg, 60-250</span>
+    bp_diastolic: Optional[int]   <span class="c"># mmHg, 40-150</span>
+    spo2:         Optional[int]   <span class="c"># %, 50-100</span>
+    pulse:        Optional[int]   <span class="c"># bpm, 30-250</span>
+    temperature:  Optional[float] <span class="c"># Fahrenheit, 90-110</span>
+    weight_kg:    Optional[float] <span class="c"># kg, 1-500</span>
+    rr:           Optional[int]   <span class="c"># breaths/min, 5-60</span>
+    glucose_mgdl: Optional[int]   <span class="c"># mg/dL, 20-600</span>
+
+    <span class="f">@validator</span>(<span class="s">'__root__'</span>)
+    <span class="k">def</span> <span class="f">at_least_two_fields</span>(cls, values):
+        filled = [v <span class="k">for</span> v <span class="k">in</span> values.values() <span class="k">if</span> v <span class="k">is not</span> <span class="k">None</span>]
+        <span class="k">if</span> len(filled) < <span class="n">2</span>:
+            <span class="k">raise</span> ValueError(<span class="s">"At least 2 vital signs required"</span>)
+        <span class="k">return</span> values
+
+<span class="k">class</span> <span class="t">VisitCompleteRequest</span>(BaseModel):
+    vitals:           VitalsInput
+    soap_subjective:  str  <span class="c"># min 20 chars</span>
+    soap_objective:   str  <span class="c"># min 20 chars</span>
+    soap_assessment:  str  <span class="c"># min 10 chars (diagnosis)</span>
+    soap_plan:        str  <span class="c"># min 20 chars</span>
+    prescriptions:    Optional[List[PrescriptionItem]]
+    lab_orders:       Optional[List[LabOrderItem]]</code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 1 — M4: WHATSAPP CORE
+══════════════════════════════════ -->
+<div class="doc-section" id="m4-whatsapp-core">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 1 · Module 1.4</div>
+  <div class="wave-tag wt1">▶ WAVE 1 — Revenue Engine</div>
+  <h2 class="sec-h">WhatsApp <span>Automation Engine (Core)</span></h2>
+  <p class="sec-desc">All WhatsApp communication goes through this module. Wave 1 covers booking confirmations and visit status updates. Wave 2 adds CareClose, reports, and follow-ups. The architecture is the same — only the templates and triggers differ.</p>
+
+  <div class="info-box info-red">
+    <strong>CRITICAL — Submit Templates on Day 1:</strong> Meta WhatsApp template approval takes 5–15 business days. All 8 templates must be submitted to Meta Business Suite on the FIRST day of development, even before the backend is ready. The code can use mock sending during this window. Templates not approved = WhatsApp feature doesn't go live.
+  </div>
+
+  <h3 class="sub-h">WhatsApp Engine Architecture</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">WhatsApp Engine — Full Architecture</div>
+    <div class="mermaid">
+flowchart LR
+    subgraph TRIGGERS["Event Triggers"]
+        T1["Booking confirmed\n(payment webhook)"]
+        T2["Visit status change\n(en_route, arrived, completed)"]
+        T3["CareClose approved\n(doctor approval)"]
+        T4["Lab report ready\n(lab portal upload)"]
+        T5["Follow-up scheduled\n(Celery Beat 48h/7d)"]
+        T6["Teleconsult reminder\n(10min before session)"]
+    end
+
+    subgraph QUEUE["Celery Queue"]
+        Q["Redis Queue\nwhatsapp_tasks"]
+    end
+
+    subgraph WORKER["Celery Worker"]
+        W1["Template renderer\nFills variables in template"]
+        W2["Meta API caller\nPOST /messages"]
+        W3["DB logger\nLogs to whatsapp_log"]
+        W4["Retry handler\n3 retries with backoff"]
+    end
+
+    subgraph META["Meta WhatsApp API"]
+        M["Cloud API v19\nTemplate messages\nSession messages"]
+    end
+
+    subgraph INBOUND["Inbound Bot"]
+        I1["Webhook receiver\nVerifies X-Hub-Signature"]
+        I2["Keyword parser\nBOOK|STATUS|REPORT|HELP|PRICE"]
+        I3["Session manager\nRedis 24h session state"]
+        I4["Response handler\nGenerates reply"]
+    end
+
+    T1 & T2 & T3 & T4 & T5 & T6 --> Q
+    Q --> W1 --> W2 --> META
+    W2 --> W3
+    W2 -->|"failed"| W4 --> Q
+    META -->|Webhook incoming message| I1 --> I2 --> I3 --> I4 --> Q
+
+    style TRIGGERS fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style QUEUE fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style WORKER fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style META fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style INBOUND fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    </div>
+  </div>
+
+  <h3 class="sub-h">WhatsApp Templates Reference</h3>
+  <table class="doc-table">
+    <thead><tr><th>Template Name</th><th>Trigger</th><th>Variables</th><th>Language</th></tr></thead>
+    <tbody>
+      <tr><td>booking_confirmed</td><td>Payment captured</td><td>patient_name, service_type, slot_time, doctor_name, booking_id</td><td>EN + TE</td></tr>
+      <tr><td>doctor_en_route</td><td>Visit status → en_route</td><td>patient_name, doctor_name, eta_minutes</td><td>EN + TE</td></tr>
+      <tr><td>doctor_arrived</td><td>Visit status → arrived</td><td>patient_name, doctor_name</td><td>EN + TE</td></tr>
+      <tr><td>careclose_summary</td><td>CareClose approved</td><td>patient_name, doctor_name, visit_date, pdf_link</td><td>EN + TE</td></tr>
+      <tr><td>lab_report_ready</td><td>Lab report uploaded</td><td>patient_name, test_name, report_link, expiry_hours</td><td>EN + TE</td></tr>
+      <tr><td>teleconsult_reminder</td><td>10min before session</td><td>patient_name, doctor_name, join_link</td><td>EN + TE</td></tr>
+      <tr><td>followup_48h</td><td>Celery Beat +48h</td><td>patient_name, doctor_name, followup_instructions</td><td>EN + TE</td></tr>
+      <tr><td>payment_receipt</td><td>Payment captured</td><td>patient_name, amount, service_type, razorpay_id</td><td>EN</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-h">Celery Task Implementation</h3>
+  <pre><code><span class="c"># workers/whatsapp_tasks.py</span>
+<span class="k">from</span> workers.celery_app <span class="k">import</span> celery_app
+
+<span class="f">@celery_app.task</span>(bind=<span class="k">True</span>, max_retries=<span class="n">3</span>, default_retry_delay=<span class="n">60</span>)
+<span class="k">def</span> <span class="f">send_whatsapp_template</span>(self, to_phone: str, template_name: str,
+                            variables: dict, language_code: str = <span class="s">"en"</span>):
+    <span class="s">"""
+    Sends a WhatsApp template message via Meta Cloud API.
+    Retries 3 times with 60s delay on failure.
+    Logs to whatsapp_log table regardless of outcome.
+    """</span>
+    <span class="k">import</span> requests
+    payload = {
+        <span class="s">"messaging_product"</span>: <span class="s">"whatsapp"</span>,
+        <span class="s">"to"</span>: to_phone,
+        <span class="s">"type"</span>: <span class="s">"template"</span>,
+        <span class="s">"template"</span>: {
+            <span class="s">"name"</span>: template_name,
+            <span class="s">"language"</span>: {<span class="s">"code"</span>: language_code},
+            <span class="s">"components"</span>: [{
+                <span class="s">"type"</span>: <span class="s">"body"</span>,
+                <span class="s">"parameters"</span>: [
+                    {<span class="s">"type"</span>: <span class="s">"text"</span>, <span class="s">"text"</span>: str(v)}
+                    <span class="k">for</span> v <span class="k">in</span> variables.values()
+                ]
+            }]
+        }
+    }
+    <span class="k">try</span>:
+        resp = requests.post(
+            <span class="s">f"https://graph.facebook.com/v19.0/{WA_PHONE_NUMBER_ID}/messages"</span>,
+            headers={<span class="s">"Authorization"</span>: <span class="s">f"Bearer {WA_ACCESS_TOKEN}"</span>},
+            json=payload, timeout=<span class="n">10</span>
+        )
+        resp.raise_for_status()
+        wa_msg_id = resp.json()[<span class="s">"messages"</span>][<span class="n">0</span>][<span class="s">"id"</span>]
+        <span class="f">_log_wa_message</span>(to_phone, template_name, wa_msg_id, <span class="s">"sent"</span>)
+    <span class="k">except</span> Exception <span class="k">as</span> exc:
+        <span class="f">_log_wa_message</span>(to_phone, template_name, <span class="k">None</span>, <span class="s">"failed"</span>)
+        <span class="k">raise</span> self.retry(exc=exc)  <span class="c"># Auto-retry up to max_retries</span></code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 2 — M6: EMR
+══════════════════════════════════ -->
+<div class="doc-section" id="m6-emr">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 2 · Module 2.1 · Weeks 2.5–3.5</div>
+  <div class="wave-tag wt2">▶ WAVE 2 — Care Layer</div>
+  <h2 class="sec-h">Basic <span>EMR</span></h2>
+  <p class="sec-desc">Electronic Medical Records stores the patient's complete clinical history. This module is read-heavy — most writes come from the Visit module (SOAP notes, prescriptions, vitals). EMR is the patient's long-term health timeline.</p>
+
+  <div class="info-box info-red">
+    <strong>PHI SECURITY:</strong> EMR contains the most sensitive patient data. All <span class="inline-code">name</span>, <span class="inline-code">diagnosis</span>, <span class="inline-code">prescription_text</span> fields are encrypted with AES-256 at the service layer before DB write. Never log PHI data to application logs. EMR endpoints require double-auth: valid JWT + explicit patient_id ownership check.
+  </div>
+
+  <h3 class="sub-h">EMR Data Architecture</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">EMR Module — Data Flow Between Modules</div>
+    <div class="mermaid">
+flowchart TD
+    subgraph WRITERS["Data Writers to EMR"]
+        VISIT["Visit Module\n→ SOAP notes\n→ Vitals\n→ Diagnoses"]
+        RX["Prescription Writer\n(in Doctor App)\n→ Medications"]
+        TELE["Teleconsult Module\n→ Post-call prescription\n→ Diagnoses"]
+        LAB["Diagnostics Module\n→ Lab report links"]
+        DOC["Document Vault\n→ External scans, reports"]
+    end
+
+    subgraph EMR_DB["EMR Database Tables"]
+        T1["emr_prescriptions\nmedications JSONB\nissued_at, issued_by"]
+        T2["emr_diagnoses\nicd10_code, description\nseverity, visit_id"]
+        T3["vitals_history\nVIEW from visits.vitals_json\nflattened for charting"]
+        T4["emr_documents\ns3_key, doc_type\nuploaded_at"]
+    end
+
+    subgraph READERS["Data Readers"]
+        PV["Patient Portal\n/book/records\nSimplified view (Telugu)"]
+        DA["Doctor App\nFull clinical view\nDuring visit/teleconsult"]
+        AD["Admin\nAudit view only\nNo clinical content"]
+    end
+
+    VISIT & RX & TELE --> T1 & T2
+    VISIT --> T3
+    LAB --> T4
+    DOC --> T4
+    T1 & T2 & T3 & T4 --> PV & DA & AD
+
+    style WRITERS fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style EMR_DB fill:#0c1825,stroke:#203550,color:#cddde8
+    style READERS fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    </div>
+  </div>
+
+  <h3 class="sub-h">Patient Timeline View</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">EMR Patient Timeline — What Patient Sees</div>
+    <div class="mermaid">
+flowchart LR
+    TIMELINE["Patient EMR Timeline\nChronological feed\nAll events combined"]
+    V1["Visit: 12 May\nDr. Ramesh\nDiagnosis: Hypertension\nPrescription: Amlodipine 5mg"]
+    V2["Lab Report: 15 May\nCBC, LFT\n[View PDF]"]
+    V3["Teleconsult: 20 May\nDr. Sharma\nFollow-up: BP controlled"]
+    V4["Visit: 28 May\nDr. Ramesh\nBP: 130/85 → improving"]
+
+    TIMELINE --> V4 --> V3 --> V2 --> V1
+
+    TOGGLE["Language Toggle\n🇬🇧 English / తెలుగు"]
+    TOGGLE -.-> TIMELINE
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 2 — M7: CARECLOSE
+══════════════════════════════════ -->
+<div class="doc-section" id="m7-careclose">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 2 · Module 2.2</div>
+  <div class="wave-tag wt2">▶ WAVE 2 — Care Layer</div>
+  <h2 class="sec-h">CareClose <span>Engine</span></h2>
+  <p class="sec-desc">After every visit or teleconsult completes, CareClose automatically assembles a structured summary, routes it to the doctor for approval, generates a bilingual PDF, and dispatches it to the patient via WhatsApp. SLA: 30 minutes from visit completion to patient delivery.</p>
+
+  <h3 class="sub-h">CareClose Full Workflow</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">CareClose End-to-End Workflow with SLA Enforcement</div>
+    <div class="mermaid">
+sequenceDiagram
+    participant Visit as Visit Module
+    participant CC as CareClose Service
+    participant PG as PostgreSQL
+    participant PDF as PDF Generator
+    participant S3 as AWS S3
+    participant Dr as Doctor App
+    participant Beat as Celery Beat
+    participant WA as WhatsApp
+    actor Patient
+
+    Visit->>CC: visit_completed event (visit_id)
+    CC->>PG: Load visit SOAP + vitals + diagnoses + prescriptions
+    CC->>CC: Compile SOAP into structured summary JSON
+    Note over CC: Summary includes:<br/>Chief complaint, Vitals, Diagnosis,<br/>Medications (EN+Telugu names),<br/>Follow-up instructions, Red flags
+    CC->>PG: INSERT visit_summaries (doctor_approved=false)
+    CC->>Dr: Push notification: "Review CareClose for [Patient Name]"
+
+    par SLA Watchdog (parallel process)
+        Beat->>Beat: Schedule check in 20 minutes
+        Beat->>PG: SELECT summaries WHERE NOT approved AND created > 20min ago
+        alt Not yet approved at 20 min
+            Beat->>WA: Alert coordinator: "CareClose pending approval"
+        end
+    end
+
+    Dr->>CC: GET /careclose/{summary_id} (review screen)
+    CC-->>Dr: Summary JSON + ability to edit
+    Dr->>CC: PATCH /careclose/{summary_id}/approve (or edit first, then approve)
+    CC->>PG: UPDATE doctor_approved=true, approved_at=now()
+
+    CC->>PDF: generate_bilingual_pdf(summary, patient_language_pref)
+    Note over PDF: WeasyPrint/ReportLab<br/>AYUSHZEN branded letterhead<br/>Doctor name + license<br/>QR code for verification
+
+    PDF-->>CC: PDF bytes
+    CC->>S3: Upload PDF → s3://ayushzen-files/careclose/{visit_id}.pdf
+    CC->>CC: Generate signed URL (7-day expiry)
+    CC->>WA: send_careclose_summary_wa(patient_phone, summary, pdf_url)
+    WA-->>Patient: WhatsApp: Summary text + PDF attachment
+
+    CC->>PG: UPDATE wa_sent_at=now(), pdf_s3_key=...
+    </div>
+  </div>
+
+  <h3 class="sub-h">Summary JSON Structure</h3>
+  <pre><code><span class="c"># The compiled SOAP summary stored in visit_summaries.soap_compiled</span>
+{
+  <span class="s">"visit_date"</span>: <span class="s">"2025-05-12T10:30:00Z"</span>,
+  <span class="s">"doctor"</span>: {<span class="s">"name_en"</span>: <span class="s">"Dr. Ramesh Kumar"</span>, <span class="s">"license"</span>: <span class="s">"MCI12345"</span>},
+  <span class="s">"patient"</span>: {<span class="s">"name_en"</span>: <span class="s">"John Doe"</span>, <span class="s">"name_te"</span>: <span class="s">"జాన్ డో"</span>, <span class="s">"age"</span>: <span class="n">45</span>},
+  <span class="s">"chief_complaint"</span>: {
+    <span class="s">"en"</span>: <span class="s">"Headache and dizziness for 3 days"</span>,
+    <span class="s">"te"</span>: <span class="s">"3 రోజులుగా తలనొప్పి మరియు తలతిరగడం"</span>
+  },
+  <span class="s">"vitals"</span>: {<span class="s">"bp"</span>: <span class="s">"150/95"</span>, <span class="s">"spo2"</span>: <span class="n">97</span>, <span class="s">"pulse"</span>: <span class="n">88</span>, <span class="s">"temp"</span>: <span class="n">98.6</span>},
+  <span class="s">"diagnosis"</span>: {
+    <span class="s">"en"</span>: <span class="s">"Hypertensive urgency — BP elevated, start antihypertensive"</span>,
+    <span class="s">"te"</span>: <span class="s">"హైపర్టెన్సివ్ అర్జెన్సీ — బీపీ పెరిగింది"</span>,
+    <span class="s">"icd10"</span>: <span class="s">"I10"</span>
+  },
+  <span class="s">"medications"</span>: [
+    {
+      <span class="s">"drug_en"</span>: <span class="s">"Amlodipine 5mg"</span>, <span class="s">"drug_te"</span>: <span class="s">"అమ్లోడిపైన్ 5mg"</span>,
+      <span class="s">"dose"</span>: <span class="s">"1 tablet"</span>, <span class="s">"frequency"</span>: <span class="s">"Once daily morning"</span>,
+      <span class="s">"duration"</span>: <span class="s">"30 days"</span>
+    }
+  ],
+  <span class="s">"followup_instructions"</span>: {
+    <span class="s">"en"</span>: <span class="s">"Monitor BP daily. Return in 7 days. Emergency: chest pain, severe headache."</span>,
+    <span class="s">"te"</span>: <span class="s">"రోజూ బీపీ చెక్ చేయండి. 7 రోజుల్లో తిరిగి వెళ్ళండి."</span>
+  },
+  <span class="s">"red_flags"</span>: [<span class="s">"BP > 180/120"</span>, <span class="s">"Severe chest pain"</span>, <span class="s">"Sudden vision loss"</span>]
+}</code></pre>
+
+  <h3 class="sub-h">SLA Enforcement Logic</h3>
+  <pre><code><span class="c"># workers/scheduler.py — Celery Beat tasks</span>
+<span class="k">from</span> celery.schedules <span class="k">import</span> crontab
+
+<span class="c"># Runs every 5 minutes to check for pending CareClose approvals</span>
+CELERYBEAT_SCHEDULE = {
+    <span class="s">"careclose-sla-check"</span>: {
+        <span class="s">"task"</span>: <span class="s">"workers.careclose_tasks.check_careclose_sla"</span>,
+        <span class="s">"schedule"</span>: <span class="n">300</span>,  <span class="c"># Every 5 minutes</span>
+    },
+    <span class="s">"followup-48h-dispatch"</span>: {
+        <span class="s">"task"</span>: <span class="s">"workers.whatsapp_tasks.send_followup_48h"</span>,
+        <span class="s">"schedule"</span>: crontab(minute=<span class="s">"0"</span>, hour=<span class="s">"*/4"</span>),  <span class="c"># Every 4 hours</span>
+    }
+}
+
+<span class="c"># workers/careclose_tasks.py</span>
+<span class="f">@celery_app.task</span>
+<span class="k">def</span> <span class="f">check_careclose_sla</span>():
+    <span class="s">"""Find summaries pending approval > 20 minutes and alert coordinator."""</span>
+    with_db_session() <span class="k">as</span> db:
+        overdue = db.query(VisitSummary).filter(
+            VisitSummary.doctor_approved == <span class="k">False</span>,
+            VisitSummary.created_at < datetime.utcnow() - timedelta(minutes=<span class="n">20</span>),
+            VisitSummary.wa_sent_at.is_(<span class="k">None</span>)
+        ).all()
+
+        <span class="k">for</span> summary <span class="k">in</span> overdue:
+            <span class="c"># Alert all active coordinators</span>
+            broadcast_sla_breach.delay(
+                summary_id=str(summary.id),
+                patient_name=summary.patient_name,
+                minutes_overdue=summary.minutes_since_creation
+            )</code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 2 — M8: NURSE DISPATCH
+══════════════════════════════════ -->
+<div class="doc-section" id="m8-dispatch">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 2 · Module 2.3</div>
+  <div class="wave-tag wt2">▶ WAVE 2 — Care Layer</div>
+  <h2 class="sec-h">Nurse / Attender <span>Dispatch Module</span></h2>
+  <p class="sec-desc">Manages the pool of nurses and attenders, automates assignment based on proximity + skills + availability, and tracks multi-day care assignments.</p>
+
+  <h3 class="sub-h">Dispatch Assignment Algorithm</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Auto-Assignment Scoring Algorithm</div>
+    <div class="mermaid">
+flowchart TD
+    START["New Booking: service_type=nurse\nPatient address known"] --> POOL["Load Available Providers\nWHERE type=nurse AND is_available=true\nAND no conflicting assignments at slot_time"]
+    POOL -->|"0 providers"| MANUAL["Alert Coordinator:\nNo nurses available\nManual assignment required"]
+    POOL -->|"1+ providers"| SCORE["Score Each Provider"]
+    SCORE --> S1["Score 1: Distance\nCalculate km from provider.current_lat/lng\nto patient address lat/lng\n100 pts = 0km, -5 pts per km"]
+    SCORE --> S2["Score 2: Skills Match\nPatient needs: wound_care\nProvider skills: [wound_care, IV]\nBonus: +30 pts per matching skill"]
+    SCORE --> S3["Score 3: Rating\nProvider avg rating / 5 × 20 pts\nMax 20 pts"]
+    SCORE --> S4["Score 4: Recency\n-10 pts if completed visit in last 2 hours\n(allow rest time)"]
+    S1 & S2 & S3 & S4 --> TOTAL["Total Score\nSort descending"]
+    TOTAL --> ASSIGN["Assign top-scoring provider\nInsert dispatch_assignment\nSend push notification to nurse\nSet nurse.is_available=false"]
+    ASSIGN --> NOTIFY["WhatsApp: Assignment details\nPatient name, address, slot time\nSpecial instructions"]
+
+    style START fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style ASSIGN fill:#0c1825,stroke:#00cfa8,color:#00cfa8
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 3 — M10: TELECONSULT
+══════════════════════════════════ -->
+<div class="doc-section" id="m10-tele">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 3 · Module 3.1 · Weeks 3.5–4.5</div>
+  <div class="wave-tag wt3">▶ WAVE 3 — Digital Services</div>
+  <h2 class="sec-h">Teleconsultation <span>Module</span></h2>
+  <p class="sec-desc">HD video consultation between patient and doctor using Daily.co SDK. No app download needed for the patient — browser-based only. After call ends, prescription and CareClose are triggered automatically.</p>
+
+  <h3 class="sub-h">Teleconsult Session Lifecycle</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Teleconsult Full Session Flow</div>
+    <div class="mermaid">
+sequenceDiagram
+    actor Patient
+    participant FE_P as Patient Browser
+    participant FE_D as Doctor Browser
+    participant BE as FastAPI
+    participant DC as Daily.co API
+    participant PG as PostgreSQL
+    participant CQ as Celery Queue
+    participant WA as WhatsApp
+
+    Note over BE,WA: 10 minutes before session
+    BE->>CQ: send_teleconsult_reminder(booking_id)
+    CQ->>WA: Template: teleconsult_reminder with join_link
+    WA-->>Patient: Join link delivered
+
+    Patient->>FE_P: Clicks join link
+    FE_P->>BE: POST /teleconsult/{booking_id}/join (role=patient)
+    BE->>PG: Verify booking is confirmed, slot_time is within ±10 min
+    BE->>DC: GET /rooms/{room_name} (room already created at booking time)
+    DC-->>BE: room_url
+    BE->>DC: Create meeting token (patient role, limited permissions)
+    DC-->>BE: meeting_token
+    BE-->>FE_P: {room_url, token, patient_token}
+    FE_P->>DC: Join room with Daily.co JS SDK
+
+    Doctor->>FE_D: Opens teleconsult from visit list
+    FE_D->>BE: POST /teleconsult/{booking_id}/join (role=doctor)
+    BE->>DC: Create meeting token (doctor role, owner permissions)
+    DC-->>BE: doctor_token
+    BE->>PG: UPDATE tele_sessions SET started_at=now()
+    BE-->>FE_D: {room_url, doctor_token, patient_emr_summary}
+    Note over FE_D: Doctor sees patient history panel\nalongside video call
+    FE_D->>DC: Join room
+
+    Note over FE_P,FE_D: Video call in progress
+    Note over FE_D: Doctor can view patient timeline,\nlast prescriptions, vital trends\nwhile on call
+
+    Doctor->>FE_D: End call button
+    FE_D->>BE: POST /teleconsult/{booking_id}/end
+    BE->>DC: Stop room recording → S3
+    BE->>PG: UPDATE tele_sessions SET ended_at=now()
+    BE->>CQ: trigger_post_call_workflow(booking_id)
+    Note over FE_D: Post-call form: Prescription + Diagnosis
+    FE_D->>BE: POST /teleconsult/{booking_id}/post-call {prescription, diagnosis}
+    BE->>PG: INSERT emr_prescriptions, emr_diagnoses
+    BE->>CQ: trigger_careclose(booking_id)
+    CQ->>WA: CareClose summary to patient (via CareClose module)
+    </div>
+  </div>
+
+  <h3 class="sub-h">Daily.co Room Management</h3>
+  <pre><code><span class="c"># app/teleconsult/service.py</span>
+<span class="k">import</span> httpx
+
+<span class="k">class</span> <span class="t">TeleconsultService</span>:
+
+    <span class="k">async def</span> <span class="f">provision_room_on_booking</span>(self, booking_id: UUID):
+        <span class="s">"""
+        Called when a teleconsult booking is confirmed.
+        Creates the Daily.co room AHEAD of time so there's no delay at session start.
+        Rooms are created with: auto-delete after 2 hours, recording enabled.
+        """</span>
+        room_name = <span class="s">f"ayushzen-{booking_id}"</span>
+
+        <span class="k">async with</span> httpx.AsyncClient() <span class="k">as</span> client:
+            resp = <span class="k">await</span> client.post(
+                <span class="s">"https://api.daily.co/v1/rooms"</span>,
+                headers={<span class="s">"Authorization"</span>: <span class="s">f"Bearer {DAILY_API_KEY}"</span>},
+                json={
+                    <span class="s">"name"</span>: room_name,
+                    <span class="s">"privacy"</span>: <span class="s">"private"</span>,  <span class="c"># Token required to join</span>
+                    <span class="s">"properties"</span>: {
+                        <span class="s">"exp"</span>: <span class="f">int</span>(booking.slot_time.timestamp()) + <span class="n">7200</span>,  <span class="c"># 2hr after slot</span>
+                        <span class="s">"enable_recording"</span>: <span class="s">"cloud"</span>,
+                        <span class="s">"record_type"</span>: <span class="s">"cloud"</span>,
+                        <span class="s">"max_participants"</span>: <span class="n">4</span>,  <span class="c"># Patient + Doctor + 2 for SmartConsult</span>
+                        <span class="s">"autojoin"</span>: <span class="k">False</span>
+                    }
+                }
+            )
+        room_data = resp.json()
+        <span class="k">await</span> db.execute(
+            insert(TeleSession).values(
+                booking_id=booking_id,
+                daily_room_name=room_name,
+                daily_room_url=room_data[<span class="s">"url"</span>]
+            )
+        )
+
+    <span class="k">async def</span> <span class="f">create_patient_token</span>(self, room_name: str, patient_name: str):
+        <span class="s">"""Token with limited perms — camera + mic only, no room controls."""</span>
+        <span class="k">return await</span> self._create_token(room_name, {
+            <span class="s">"room_name"</span>: room_name,
+            <span class="s">"is_owner"</span>: <span class="k">False</span>,
+            <span class="s">"user_name"</span>: patient_name,
+            <span class="s">"start_video_off"</span>: <span class="k">False</span>,
+            <span class="s">"start_audio_off"</span>: <span class="k">False</span>
+        })</code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 3 — M11: SMARTCONSULT
+══════════════════════════════════ -->
+<div class="doc-section" id="m11-smart">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 3 · Module 3.2</div>
+  <div class="wave-tag wt3">▶ WAVE 3 — Digital Services</div>
+  <h2 class="sec-h">SmartConsult <span>(Hybrid Consultation)</span></h2>
+  <p class="sec-desc">AYUSHZEN's premium service. A junior doctor or nurse is at the patient's home while a senior specialist connects via teleconsult. All vitals are entered live and visible in real-time on the specialist's call screen. The specialist guides the assessment and issues the prescription.</p>
+
+  <div class="info-box info-amber">
+    <strong>Build Note:</strong> SmartConsult is an extension of the Teleconsult module — it uses the same Daily.co room infrastructure. The difference is: (1) Two providers join as co-hosts, (2) a live vitals panel is shared on-screen, (3) the field provider's vitals entries appear instantly on the tele-doctor's UI via WebSocket. Build Teleconsult fully before starting SmartConsult.
+  </div>
+
+  <h3 class="sub-h">SmartConsult Architecture</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">SmartConsult — Dual Provider Session Architecture</div>
+    <div class="mermaid">
+flowchart LR
+    subgraph HOME["Patient's Home"]
+        PATIENT["Patient\n(passive)"]
+        NURSE["Field Provider\n(nurse/junior doctor)\nEnters vitals live\nMobile browser"]
+    end
+
+    subgraph PLATFORM["AYUSHZEN Platform"]
+        ROOM["Daily.co Video Room\n3 participants max\nPatient + Field + Senior"]
+        WS["WebSocket Channel\nvitals:update events\nSmartConsult session ID"]
+        DB["PostgreSQL\ntele_sessions.smartconsult_data JSONB\nLive updates"]
+    end
+
+    subgraph REMOTE["Senior Doctor's Screen"]
+        SPLIT["Split Screen UI\nLeft: Video call\nRight: Live vitals panel"]
+        VITALS_VIEW["Real-time Vitals\n→ Updates as field provider types\n→ Trend sparklines\n→ Alert colors if abnormal"]
+        RX_PANEL["Prescription Panel\n→ Senior types prescription\n→ Field provider sees instantly\n→ Both countersign"]
+    end
+
+    NURSE -->|"enters vitals"| WS
+    WS -->|"PATCH /smartconsult/{id}/vitals"| DB
+    DB -->|"WebSocket push"| VITALS_VIEW
+    NURSE <-->|"Video + Audio"| ROOM
+    PATIENT <-->|"Audio"| ROOM
+    ROOM <-->|"Video + Audio"| SPLIT
+    RX_PANEL -->|"POST /emr/prescriptions\nsigned_by: both provider IDs"| DB
+
+    style HOME fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    style PLATFORM fill:#0c1825,stroke:#203550,color:#cddde8
+    style REMOTE fill:#0c1825,stroke:#1c2f45,color:#cddde8
+    </div>
+  </div>
+
+  <h3 class="sub-h">SmartConsult Data Schema</h3>
+  <pre><code><span class="c"># tele_sessions.smartconsult_data JSONB structure</span>
+{
+  <span class="s">"session_type"</span>: <span class="s">"smartconsult"</span>,
+  <span class="s">"field_provider_id"</span>: <span class="s">"uuid"</span>,
+  <span class="s">"senior_doctor_id"</span>: <span class="s">"uuid"</span>,
+  <span class="s">"vitals_stream"</span>: [
+    <span class="c"># Each time field provider updates a vital, append here</span>
+    {
+      <span class="s">"ts"</span>: <span class="s">"2025-05-12T10:35:00Z"</span>,
+      <span class="s">"entered_by"</span>: <span class="s">"field_provider_id"</span>,
+      <span class="s">"bp_systolic"</span>: <span class="n">155</span>, <span class="s">"bp_diastolic"</span>: <span class="n">98</span>,
+      <span class="s">"spo2"</span>: <span class="n">96</span>, <span class="s">"pulse"</span>: <span class="n">92</span>
+    },
+    {
+      <span class="s">"ts"</span>: <span class="s">"2025-05-12T10:42:00Z"</span>,  <span class="c"># Updated after 7 min</span>
+      <span class="s">"bp_systolic"</span>: <span class="n">150</span>, <span class="s">"bp_diastolic"</span>: <span class="n">95</span>
+    }
+  ],
+  <span class="s">"auscultation_audio"</span>: <span class="k">null</span>,   <span class="c"># s3_key if Eko device connected, else null</span>
+  <span class="s">"senior_notes"</span>: <span class="s">"BP elevated, start antihypertensive. Recheck in 5 min."</span>,
+  <span class="s">"final_vitals_snapshot"</span>: {<span class="s">"bp"</span>: <span class="s">"150/95"</span>, <span class="s">"spo2"</span>: <span class="n">96</span>, <span class="s">"pulse"</span>: <span class="n">89</span>}
+}</code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     WAVE 4 — M14: DIAGNOSTICS
+══════════════════════════════════ -->
+<div class="doc-section" id="m14-diagnostics">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 4 · Module 4.1 · Weeks 4.5–5</div>
+  <div class="wave-tag wt4">▶ WAVE 4 — Extensions</div>
+  <h2 class="sec-h">Diagnostics &amp; Radiology <span>Integration (Lite)</span></h2>
+  <p class="sec-desc">Partner aggregation model — AYUSHZEN does not build a lab system. It provides the ordering, collection scheduling, and report delivery layer on top of partner labs. Phase 1 manual assignment; Phase 2 automated.</p>
+
+  <h3 class="sub-h">Diagnostics Full Workflow</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">Diagnostics Lite — End-to-End Flow</div>
+    <div class="mermaid">
+sequenceDiagram
+    actor Doctor
+    actor Patient
+    participant FE_D as Doctor App
+    participant BE as FastAPI
+    participant PG as PostgreSQL
+    participant CQ as Celery
+    participant WA as WhatsApp
+    participant LAB as Partner Lab Portal
+    actor Coord as Coordinator
+
+    Doctor->>FE_D: During visit: order lab tests
+    FE_D->>BE: POST /diagnostics/orders {patient_id, tests: ["CBC", "LFT"], collection_type: "home"}
+    BE->>PG: INSERT lab_orders (status=pending, linked to prescription)
+    BE-->>FE_D: {order_id, collection_slots}
+
+    BE->>CQ: Enqueue notify_coordinator_new_lab_order(order_id)
+    CQ->>WA: WA to coordinator: "New lab order for [Patient] — assign lab"
+
+    Coord->>BE: PATCH /diagnostics/orders/{id}/assign {lab_partner_id, collection_slot}
+    BE->>PG: UPDATE lab_orders SET lab_partner_id=..., collection_slot=..., status=scheduled
+    BE->>CQ: send_collection_confirmed_wa(order_id)
+    CQ->>WA: WA to Patient: "Sample collection scheduled. Technician: [Name]. Time: [Slot]"
+
+    Note over LAB: Partner lab logs into secure portal (no account needed)\nUses signed upload URL
+
+    Patient->>LAB: Sample collected at home
+    LAB->>BE: GET /diagnostics/upload-url?order_id={id} (signed S3 URL, 24hr validity)
+    BE-->>LAB: {upload_url, s3_key}
+    LAB->>LAB: Upload report PDF directly to S3
+
+    Note over BE: S3 trigger invokes Lambda\nor BE polling job checks for new uploads
+    BE->>PG: INSERT lab_reports (order_id, s3_key, status=uploaded)
+    BE->>PG: UPDATE lab_orders status=completed
+    BE->>PG: Link report to patient EMR
+    BE->>CQ: send_report_ready_wa(order_id)
+    CQ->>WA: WA to Patient + Doctor: "Report ready. [View/Download link — 48hr expiry]"
+    WA-->>Patient: Report delivered
+    WA-->>Doctor: Report delivered
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     COMMAND CENTER V1
+══════════════════════════════════ -->
+<div class="doc-section" id="m5-cmdctr-v1">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Wave 1 · Module 1.5</div>
+  <div class="wave-tag wt1">▶ WAVE 1 — Revenue Engine</div>
+  <h2 class="sec-h">Command Center <span>v1 (Basic Ops Map)</span></h2>
+  <p class="sec-desc">Wave 1 Command Center is deliberately simple — live map of active visits + booking queue. The full dashboard with analytics and SSE feed is Wave 3. Don't over-build in Wave 1.</p>
+
+  <h3 class="sub-h">Wave 1 vs Wave 3 Scope Boundary</h3>
+  <table class="doc-table">
+    <thead><tr><th>Feature</th><th>Wave 1 (MVP)</th><th>Wave 3 (Full)</th></tr></thead>
+    <tbody>
+      <tr><td>Live visit map</td><td>✅ Google Maps with markers</td><td>✅ + route lines, clustering</td></tr>
+      <tr><td>Booking queue</td><td>✅ Table view, manual assign</td><td>✅ + filters, bulk operations</td></tr>
+      <tr><td>Provider status</td><td>✅ Available/Busy list</td><td>✅ + GPS last-seen, ETA</td></tr>
+      <tr><td>Live updates</td><td>⚠️ Polling every 30s</td><td>✅ WebSocket/SSE real-time</td></tr>
+      <tr><td>Escalation alerts</td><td>❌ Not in Wave 1</td><td>✅ Toast notifications + bell</td></tr>
+      <tr><td>Analytics/Metrics</td><td>❌ Not in Wave 1</td><td>✅ Daily ops summary</td></tr>
+      <tr><td>CareClose SLA panel</td><td>❌ Not in Wave 1</td><td>✅ Pending approvals queue</td></tr>
+      <tr><td>Patient comm panel</td><td>❌ Not in Wave 1</td><td>✅ Send WA from dashboard</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box info-teal">
+    <strong>Wave 1 Implementation Note:</strong> Use React Query with <span class="inline-code">refetchInterval: 30000</span> (30-second polling) for the live map. Do NOT build WebSocket infrastructure in Wave 1 — it's 2 extra days and not needed until coordinators are doing real-time multi-visit management (Wave 3). Ship the map that works, not the perfect map.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     DEPLOYMENT GUIDE
+══════════════════════════════════ -->
+<div class="doc-section" id="deployment">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Section 4.2</div>
+  <h2 class="sec-h">Deployment <span>Guide</span></h2>
+
+  <h3 class="sub-h">Docker Compose — Production Setup</h3>
+  <pre><code><span class="c"># docker-compose.yml — Production</span>
+<span class="t">version</span>: <span class="s">'3.8'</span>
+<span class="t">services</span>:
+  <span class="t">backend</span>:
+    image: ghcr.io/mgcvtech/ayushzen-backend:${IMAGE_TAG}
+    restart: always
+    env_file: .env
+    ports: [<span class="s">"8000:8000"</span>]
+    depends_on: [redis]
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
+
+  <span class="t">celery_worker</span>:
+    image: ghcr.io/mgcvtech/ayushzen-backend:${IMAGE_TAG}
+    restart: always
+    env_file: .env
+    command: celery -A workers.celery_app worker -c 4 -Q whatsapp_tasks,careclose_tasks,default
+    depends_on: [redis]
+
+  <span class="t">celery_beat</span>:
+    image: ghcr.io/mgcvtech/ayushzen-backend:${IMAGE_TAG}
+    restart: always
+    env_file: .env
+    command: celery -A workers.celery_app beat --loglevel=info
+    depends_on: [redis]
+
+  <span class="t">nginx</span>:
+    image: nginx:alpine
+    volumes: [./nginx.conf:/etc/nginx/nginx.conf:ro]
+    ports: [<span class="s">"80:80"</span>, <span class="s">"443:443"</span>]
+    depends_on: [backend]
+
+  <span class="t">redis</span>:
+    image: redis:7-alpine      <span class="c"># Only for local dev — use ElastiCache in prod</span>
+    restart: always</code></pre>
+
+  <h3 class="sub-h">GitHub Actions CI/CD Pipeline</h3>
+  <pre><code><span class="c"># .github/workflows/deploy.yml</span>
+<span class="t">on</span>:
+  push:
+    branches: [main]    <span class="c"># Any push to main triggers deployment</span>
+
+<span class="t">jobs</span>:
+  <span class="t">test-and-deploy</span>:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Tests
+        run: |
+          pip install -r requirements.txt
+          pytest tests/ -v --cov=app --cov-fail-under=70
+
+      - name: Build Docker Image
+        run: docker build -t ayushzen-backend:${{ github.sha }} .
+
+      - name: Push to GHCR
+        run: |
+          echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push ghcr.io/mgcvtech/ayushzen-backend:${{ github.sha }}
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /opt/ayushzen
+            IMAGE_TAG=${{ github.sha }} docker-compose pull
+            IMAGE_TAG=${{ github.sha }} docker-compose up -d
+            docker-compose exec -T backend alembic upgrade head   <span class="c"># Run any new migrations</span>
+            docker system prune -f                                  <span class="c"># Clean old images</span></code></pre>
+</div>
+
+<!-- ══════════════════════════════════
+     INTEGRATION GUIDES
+══════════════════════════════════ -->
+<div class="doc-section" id="integrations">
+  <span class="section-anchor"></span>
+  <div class="doc-part">Section 4.3</div>
+  <h2 class="sec-h">External <span>Integration Guides</span></h2>
+
+  <h3 class="sub-h">Meta WhatsApp — Webhook Setup</h3>
+  <div class="mermaid-wrap">
+    <div class="diagram-title">WhatsApp Webhook Verification Flow</div>
+    <div class="mermaid">
+sequenceDiagram
+    participant Meta as Meta Platform
+    participant BE as FastAPI /webhooks/whatsapp
+
+    Note over Meta,BE: One-time webhook registration
+    Meta->>BE: GET /webhooks/whatsapp?hub.mode=subscribe&hub.challenge=XXXXX&hub.verify_token=YOUR_TOKEN
+    BE->>BE: Verify hub.verify_token matches WA_VERIFY_TOKEN env var
+    BE-->>Meta: Return hub.challenge value (plain text)
+    Note over Meta,BE: Webhook verified ✅
+
+    Note over Meta,BE: Ongoing — incoming messages
+    Meta->>BE: POST /webhooks/whatsapp {entry: [{changes: [...]}]}
+    BE->>BE: Verify X-Hub-Signature-256 header\nHMAC-SHA256 of body with app secret
+    BE->>BE: Parse message type: text|image|document
+    BE->>BE: Extract sender phone + message content
+    BE-->>Meta: HTTP 200 (acknowledge within 20s or Meta retries)
+    BE->>Celery: Async process message
+    </div>
+  </div>
+
+  <pre><code><span class="c"># app/whatsapp/router.py — Webhook endpoint</span>
+<span class="f">@router.get</span>(<span class="s">"/webhooks/whatsapp"</span>)
+<span class="k">def</span> <span class="f">verify_webhook</span>(
+    hub_mode: str = Query(alias=<span class="s">"hub.mode"</span>),
+    hub_challenge: str = Query(alias=<span class="s">"hub.challenge"</span>),
+    hub_verify_token: str = Query(alias=<span class="s">"hub.verify_token"</span>)
+):
+    <span class="k">if</span> hub_mode == <span class="s">"subscribe"</span> <span class="k">and</span> hub_verify_token == WA_VERIFY_TOKEN:
+        <span class="k">return</span> PlainTextResponse(hub_challenge)
+    <span class="k">raise</span> HTTPException(<span class="n">403</span>)
+
+<span class="f">@router.post</span>(<span class="s">"/webhooks/whatsapp"</span>)
+<span class="k">async def</span> <span class="f">receive_message</span>(request: Request, background_tasks: BackgroundTasks):
+    <span class="c"># Step 1: Verify signature</span>
+    sig = request.headers.get(<span class="s">"X-Hub-Signature-256"</span>, <span class="s">""</span>).removeprefix(<span class="s">"sha256="</span>)
+    body = <span class="k">await</span> request.body()
+    expected = hmac.new(WA_APP_SECRET.encode(), body, hashlib.sha256).hexdigest()
+    <span class="k">if not</span> hmac.compare_digest(sig, expected):
+        <span class="k">raise</span> HTTPException(<span class="n">401</span>, <span class="s">"Invalid signature"</span>)
+
+    <span class="c"># Step 2: Must return 200 immediately — process async</span>
+    background_tasks.add_task(process_inbound_wa, await request.json())
+    <span class="k">return</span> JSONResponse({<span class="s">"status"</span>: <span class="s">"ok"</span>})</code></pre>
+
+  <h3 class="sub-h">Razorpay — Payment Webhook</h3>
+  <pre><code><span class="c"># app/bookings/router.py — Razorpay webhook</span>
+<span class="f">@router.post</span>(<span class="s">"/webhooks/razorpay"</span>)
+<span class="k">async def</span> <span class="f">razorpay_webhook</span>(request: Request, background_tasks: BackgroundTasks):
+    <span class="c"># Verify webhook signature</span>
+    body = <span class="k">await</span> request.body()
+    sig = request.headers.get(<span class="s">"X-Razorpay-Signature"</span>)
+    expected = hmac.new(
+        RAZORPAY_WEBHOOK_SECRET.encode(),
+        body, hashlib.sha256
+    ).hexdigest()
+    <span class="k">if</span> sig != expected:
+        <span class="k">raise</span> HTTPException(<span class="n">401</span>)
+
+    event = (await request.json())[<span class="s">"event"</span>]
+    payload = (await request.json())[<span class="s">"payload"</span>]
+
+    <span class="k">if</span> event == <span class="s">"payment.captured"</span>:
+        order_id = payload[<span class="s">"payment"</span>][<span class="s">"entity"</span>][<span class="s">"order_id"</span>]
+        background_tasks.add_task(booking_service.handle_payment_success, order_id)
+    <span class="k">elif</span> event == <span class="s">"payment.failed"</span>:
+        order_id = payload[<span class="s">"payment"</span>][<span class="s">"entity"</span>][<span class="s">"order_id"</span>]
+        background_tasks.add_task(booking_service.handle_payment_failed, order_id)
+
+    <span class="k">return</span> {<span class="s">"status"</span>: <span class="s">"ok"</span>}  <span class="c"># Always return 200 to Razorpay</span></code></pre>
+
+  <div class="info-box info-teal" style="margin-top:40px;">
+    <strong>This document is version 1.0.</strong> As modules are built and decisions are made in code, update the relevant sections. The PR description for each module merge should reference this document. If a decision in code deviates from this spec, the PR must include an update to this doc explaining why. Consistency between code and documentation is not optional.
+  </div>
+
+  <div style="height:80px;"></div>
+</div>
+
+</main>
+
+<script>
+  // Mermaid init with dark theme
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#0d1525',
+      primaryTextColor: '#cddde8',
+      primaryBorderColor: '#1c2f45',
+      lineColor: '#2a4060',
+      secondaryColor: '#101f30',
+      tertiaryColor: '#142438',
+      background: '#08101a',
+      mainBkg: '#0d1525',
+      nodeBorder: '#1c2f45',
+      clusterBkg: '#0c1825',
+      clusterBorder: '#1c2f45',
+      titleColor: '#cddde8',
+      edgeLabelBackground: '#101f30',
+      attributeBackgroundColorEven: '#0c1825',
+      attributeBackgroundColorOdd: '#101f30',
+      fontSize: '13px'
+    },
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+    sequence: { useMaxWidth: true, wrap: true, width: 150, height: 40, boxMargin: 10 },
+    er: { useMaxWidth: true },
+    stateDiagram: { useMaxWidth: true }
+  });
+
+  // Sidebar active link tracking
+  const sections = document.querySelectorAll('.doc-section[id]');
+  const navLinks = document.querySelectorAll('#sidebar .sb-item');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === '#' + entry.target.id) {
+            link.classList.add('active');
+          }
+        });
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '-80px 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

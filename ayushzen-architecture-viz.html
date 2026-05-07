@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AYUSHZEN – Architecture Visualization</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#05080f;
+  --s1:#090e1a;
+  --s2:#0d1525;
+  --s3:#111d30;
+  --b1:#1a2740;
+  --b2:#1e3050;
+  --teal:#00d4b4;
+  --teal2:#00ffdc;
+  --blue:#2979ff;
+  --blue2:#5d9bff;
+  --amber:#ffb300;
+  --green:#00e676;
+  --red:#ff5252;
+  --purple:#e040fb;
+  --orange:#ff6d00;
+  --pink:#f06292;
+  --tx:#dde8f5;
+  --tx2:#7090b0;
+  --tx3:#3a5570;
+  --mono:'JetBrains Mono',monospace;
+  --font:'Outfit',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--tx);font-family:var(--font);overflow-x:hidden;}
+
+/* ── HERO ── */
+.hero{
+  padding:52px 64px 40px;
+  border-bottom:1px solid var(--b1);
+  background:radial-gradient(ellipse 70% 60% at 85% 20%,rgba(0,212,180,.08) 0,transparent 60%),
+             radial-gradient(ellipse 50% 40% at 10% 80%,rgba(41,121,255,.06) 0,transparent 55%);
+  position:relative;overflow:hidden;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,212,180,.03) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,212,180,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.hero-label{font-family:var(--mono);font-size:11px;color:var(--teal);letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px;}
+.hero h1{font-size:clamp(28px,4vw,48px);font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px;}
+.hero h1 span{color:var(--teal);}
+.hero p{color:var(--tx2);font-size:15px;font-weight:300;max-width:600px;margin-bottom:28px;}
+.hero-tabs{display:flex;gap:4px;flex-wrap:wrap;}
+.tab-btn{
+  font-family:var(--mono);font-size:11px;padding:8px 18px;border-radius:6px;
+  border:1px solid var(--b2);background:transparent;color:var(--tx2);
+  cursor:pointer;letter-spacing:.05em;transition:all .2s;
+}
+.tab-btn:hover{border-color:var(--teal);color:var(--teal);}
+.tab-btn.active{background:rgba(0,212,180,.12);border-color:var(--teal);color:var(--teal2);}
+
+/* ── TABS ── */
+.tab-panel{display:none;padding:48px 64px;}
+.tab-panel.active{display:block;}
+
+/* ── SECTION HEADERS ── */
+.sec-label{font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;}
+.sec-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:-.01em;margin-bottom:6px;}
+.sec-desc{color:var(--tx2);font-size:14px;font-weight:300;margin-bottom:36px;max-width:580px;}
+
+/* ── ARCH DIAGRAM ── */
+.arch-diagram{position:relative;width:100%;}
+.arch-layer{
+  display:flex;gap:8px;align-items:stretch;
+  margin-bottom:6px;position:relative;
+}
+.arch-layer-tag{
+  writing-mode:vertical-rl;text-orientation:mixed;
+  font-family:var(--mono);font-size:9px;color:var(--tx3);
+  letter-spacing:.15em;text-transform:uppercase;
+  min-width:28px;text-align:center;padding:8px 0;
+  border-right:1px solid var(--b1);margin-right:8px;flex-shrink:0;
+}
+.arch-nodes{display:flex;gap:8px;flex:1;flex-wrap:wrap;}
+.arch-node{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 18px;border-radius:10px;
+  border:1px solid var(--b1);background:var(--s1);
+  flex:1;min-width:110px;max-width:180px;
+  position:relative;cursor:default;
+  transition:all .25s;text-align:center;
+}
+.arch-node:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.arch-node .icon{font-size:20px;margin-bottom:6px;}
+.arch-node .name{font-size:12px;font-weight:600;color:var(--tx);line-height:1.3;}
+.arch-node .sub{font-family:var(--mono);font-size:9px;color:var(--tx3);margin-top:3px;line-height:1.4;}
+
+/* Node color variants */
+.n-user{border-color:rgba(0,212,180,.3);background:rgba(0,212,180,.06);}
+.n-user:hover{border-color:var(--teal);box-shadow:0 0 20px rgba(0,212,180,.15);}
+.n-edge{border-color:rgba(255,179,0,.25);background:rgba(255,179,0,.05);}
+.n-edge:hover{border-color:var(--amber);}
+.n-app{border-color:rgba(41,121,255,.3);background:rgba(41,121,255,.07);}
+.n-app:hover{border-color:var(--blue);box-shadow:0 0 20px rgba(41,121,255,.15);}
+.n-app.primary{border-color:rgba(41,121,255,.5);background:rgba(41,121,255,.12);}
+.n-async{border-color:rgba(224,64,251,.25);background:rgba(224,64,251,.05);}
+.n-async:hover{border-color:var(--purple);}
+.n-data{border-color:rgba(0,230,118,.25);background:rgba(0,230,118,.05);}
+.n-data:hover{border-color:var(--green);}
+.n-ext{border-color:rgba(255,82,82,.2);background:rgba(255,82,82,.04);}
+.n-ext:hover{border-color:var(--red);}
+
+/* Arrow connectors */
+.connector-row{
+  display:flex;align-items:center;justify-content:center;
+  height:28px;margin-left:36px;position:relative;
+}
+.connector-arrows{
+  flex:1;display:flex;align-items:center;justify-content:space-around;
+}
+.arrow{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.arrow-line{width:1px;height:16px;background:linear-gradient(to bottom,var(--b2),var(--teal));opacity:.6;}
+.arrow-head{font-size:10px;color:var(--teal);opacity:.6;}
+.arrow-label{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.08em;}
+
+/* Wide node (spans full row) */
+.arch-node.wide{min-width:100%;max-width:100%;flex:none;flex-direction:row;gap:16px;justify-content:flex-start;}
+.arch-node.wide .icon{margin-bottom:0;font-size:18px;}
+
+/* Module boxes inside app layer */
+.app-modules{
+  display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;
+}
+.mod-tag{
+  font-family:var(--mono);font-size:9px;padding:3px 8px;
+  border-radius:4px;background:rgba(41,121,255,.1);
+  border:1px solid rgba(41,121,255,.2);color:#7aabff;
+}
+
+/* ── UNIFIED APP SECTION ── */
+.unified-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:36px;}
+.portal-card{
+  background:var(--s1);border:1px solid var(--b1);border-radius:12px;
+  padding:24px;position:relative;overflow:hidden;
+}
+.portal-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.pc-patient::before{background:var(--teal);}
+.pc-doctor::before{background:var(--blue);}
+.pc-coord::before{background:var(--amber);}
+.pc-admin::before{background:var(--purple);}
+
+.portal-card .pc-role{font-family:var(--mono);font-size:9px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;}
+.portal-card h3{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;}
+.portal-card .pc-route{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.05);color:var(--tx2);display:inline-block;margin-bottom:12px;}
+.portal-card .pc-modules{display:flex;flex-wrap:wrap;gap:5px;}
+.portal-card .pc-mod{font-size:11.5px;color:var(--tx2);background:rgba(255,255,255,.04);border:1px solid var(--b1);padding:3px 10px;border-radius:4px;}
+
+.shared-banner{
+  background:rgba(0,212,180,.05);border:1px solid rgba(0,212,180,.2);
+  border-radius:10px;padding:20px 24px;margin-bottom:28px;
+  display:flex;align-items:center;gap:20px;
+}
+.shared-banner .sb-icon{font-size:28px;}
+.shared-banner .sb-text p{font-size:13.5px;color:var(--tx2);font-weight:300;line-height:1.65;}
+.shared-banner .sb-text strong{color:var(--teal);}
+
+/* Admin data layer */
+.admin-layer{
+  background:var(--s1);border:1px solid var(--b1);border-radius:12px;
+  padding:28px;
+}
+.admin-layer h3{font-size:17px;font-weight:700;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.admin-sources{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.admin-source{
+  padding:16px;border-radius:8px;background:var(--s2);border:1px solid var(--b1);
+  font-size:13px;
+}
+.admin-source .as-from{font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.1em;margin-bottom:6px;}
+.admin-source .as-title{font-weight:600;color:var(--tx);margin-bottom:4px;}
+.admin-source .as-desc{color:var(--tx2);font-size:12px;font-weight:300;line-height:1.5;}
+.admin-how{display:flex;gap:12px;flex-wrap:wrap;}
+.how-pill{
+  padding:8px 16px;border-radius:6px;font-size:13px;
+  background:rgba(41,121,255,.08);border:1px solid rgba(41,121,255,.2);color:#7aabff;
+  display:flex;align-items:center;gap:6px;
+}
+.how-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* ── STRATEGY SECTION ── */
+.strategy-compare{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:40px;}
+
+.strategy-card{border-radius:12px;overflow:hidden;}
+.sc-header{padding:20px 24px;}
+.sc-header h3{font-size:17px;font-weight:700;margin-bottom:4px;}
+.sc-header p{font-size:13px;font-weight:300;opacity:.8;}
+.sc-chaos .sc-header{background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.2);border-radius:12px 12px 0 0;}
+.sc-wave .sc-header{background:rgba(0,212,180,.1);border:1px solid rgba(0,212,180,.2);border-radius:12px 12px 0 0;}
+.sc-chaos .sc-header h3{color:var(--red);}
+.sc-wave .sc-header h3{color:var(--teal);}
+.sc-body{
+  padding:20px 24px;background:var(--s1);
+  border:1px solid var(--b1);border-top:none;
+  border-radius:0 0 12px 12px;
+}
+.sc-item{
+  display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--b1);
+  font-size:13px;color:var(--tx2);align-items:flex-start;
+}
+.sc-item:last-child{border-bottom:none;}
+.sc-item .si-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+
+/* Wave diagram */
+.waves-diagram{display:flex;flex-direction:column;gap:0;}
+.wave-block{
+  display:grid;grid-template-columns:120px 1fr auto;
+  gap:20px;align-items:start;
+  padding:24px 28px;background:var(--s1);
+  border:1px solid var(--b1);border-bottom:none;
+  position:relative;
+}
+.wave-block:first-child{border-radius:12px 12px 0 0;}
+.wave-block:last-child{border-bottom:1px solid var(--b1);border-radius:0 0 12px 12px;}
+
+.wave-badge{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;
+}
+.wave-num{font-family:var(--mono);font-size:11px;color:var(--tx3);letter-spacing:.1em;}
+.wave-name{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:20px;text-align:center;font-weight:600;letter-spacing:.05em;}
+.w1 .wave-name{background:rgba(0,212,180,.15);color:var(--teal);}
+.w2 .wave-name{background:rgba(41,121,255,.15);color:var(--blue2);}
+.w3 .wave-name{background:rgba(224,64,251,.15);color:var(--purple);}
+.w4 .wave-name{background:rgba(255,179,0,.15);color:var(--amber);}
+
+.wave-content h4{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px;}
+.wave-content .wc-period{font-family:var(--mono);font-size:10px;color:var(--tx3);margin-bottom:10px;letter-spacing:.08em;}
+.wave-modules{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.wmod{font-size:12px;padding:3px 10px;border-radius:4px;}
+.w1 .wmod{background:rgba(0,212,180,.08);border:1px solid rgba(0,212,180,.18);color:#7fffec;}
+.w2 .wmod{background:rgba(41,121,255,.08);border:1px solid rgba(41,121,255,.18);color:#7aabff;}
+.w3 .wmod{background:rgba(224,64,251,.08);border:1px solid rgba(224,64,251,.18);color:#f0a0ff;}
+.w4 .wmod{background:rgba(255,179,0,.08);border:1px solid rgba(255,179,0,.18);color:#ffd54f;}
+
+.wave-outcome{
+  padding:8px 14px;border-radius:6px;font-size:12.5px;
+  display:flex;align-items:center;gap:7px;
+}
+.w1 .wave-outcome{background:rgba(0,212,180,.07);border:1px solid rgba(0,212,180,.15);color:var(--teal);}
+.w2 .wave-outcome{background:rgba(41,121,255,.07);border:1px solid rgba(41,121,255,.15);color:var(--blue2);}
+.w3 .wave-outcome{background:rgba(224,64,251,.07);border:1px solid rgba(224,64,251,.15);color:var(--purple);}
+.w4 .wave-outcome{background:rgba(255,179,0,.07);border:1px solid rgba(255,179,0,.15);color:var(--amber);}
+
+.wave-arrow{
+  font-size:28px;opacity:.3;padding-top:8px;
+}
+
+/* Priority matrix */
+.priority-matrix{
+  display:grid;grid-template-columns:auto repeat(4,1fr);
+  border-radius:10px;overflow:hidden;border:1px solid var(--b1);
+  margin-bottom:28px;
+}
+.pm-header{
+  background:var(--s2);padding:12px 14px;
+  font-family:var(--mono);font-size:10px;color:var(--tx3);
+  letter-spacing:.1em;text-transform:uppercase;text-align:center;
+  border-bottom:1px solid var(--b1);border-right:1px solid var(--b1);
+}
+.pm-row{display:contents;}
+.pm-cell{
+  padding:12px 14px;border-bottom:1px solid var(--b1);border-right:1px solid var(--b1);
+  font-size:13px;color:var(--tx2);text-align:center;
+  display:flex;align-items:center;justify-content:center;
+}
+.pm-cell.module-name{
+  text-align:left;justify-content:flex-start;
+  font-weight:500;color:var(--tx);font-size:12.5px;
+  background:var(--s1);min-width:160px;
+}
+.pm-cell.w1c{background:rgba(0,212,180,.08);}
+.pm-cell.w2c{background:rgba(41,121,255,.06);}
+.pm-cell.w3c{background:rgba(224,64,251,.06);}
+.pm-cell.w4c{background:rgba(255,179,0,.06);}
+
+/* Architect's take */
+.architects-take{
+  background:var(--s1);border:1px solid rgba(0,212,180,.25);
+  border-radius:12px;padding:28px;margin-bottom:28px;
+  position:relative;overflow:hidden;
+}
+.architects-take::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--teal),var(--blue));
+}
+.at-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.at-avatar{
+  width:42px;height:42px;border-radius:10px;
+  background:rgba(0,212,180,.15);display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.at-header h3{font-size:17px;font-weight:700;color:#fff;}
+.at-header p{font-size:12px;color:var(--tx2);}
+.at-body p{font-size:14px;color:var(--tx2);line-height:1.75;margin-bottom:14px;font-weight:300;}
+.at-body p strong{color:var(--teal);font-weight:600;}
+.at-body p em{color:var(--amber);font-style:normal;font-weight:500;}
+
+.verdict{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 20px;
+  background:rgba(0,212,180,.06);border:1px solid rgba(0,212,180,.2);
+  border-radius:8px;margin-top:8px;
+}
+.verdict .v-icon{font-size:24px;}
+.verdict p{font-size:14px;color:var(--tx);font-weight:500;line-height:1.6;}
+.verdict p span{color:var(--teal);}
+
+/* ── ADMIN DATA ── */
+.data-flow{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;
+}
+.df-card{
+  background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:20px;
+}
+.df-card .dfc-tag{font-family:var(--mono);font-size:9px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+.df-card h4{font-size:14px;font-weight:600;color:#fff;margin-bottom:6px;}
+.df-card p{font-size:12.5px;color:var(--tx2);font-weight:300;line-height:1.6;}
+.df-card .df-source{
+  margin-top:10px;font-family:var(--mono);font-size:10px;
+  padding:4px 10px;border-radius:4px;display:inline-block;
+}
+
+/* ── TECH NOTE ── */
+.tech-note{
+  background:rgba(255,179,0,.05);border:1px solid rgba(255,179,0,.2);
+  border-radius:8px;padding:16px 20px;font-size:13px;color:var(--tx2);line-height:1.65;
+  margin-top:16px;
+}
+.tech-note strong{color:var(--amber);}
+
+/* ── OVERVIEW CARD ── */
+.overview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px;}
+.ov-card{
+  background:var(--s1);border:1px solid var(--b1);border-radius:10px;
+  padding:20px;text-align:center;
+}
+.ov-num{font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;margin-bottom:4px;}
+.ov-label{font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;}
+
+@media(max-width:900px){
+  .hero,.tab-panel{padding:32px 20px;}
+  .unified-grid,.strategy-compare,.data-flow,.overview-grid,.admin-sources{grid-template-columns:1fr;}
+  .priority-matrix{grid-template-columns:1fr;}
+  .wave-block{grid-template-columns:1fr;}
+  .wave-arrow{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-label">AYUSHZEN · System Design</div>
+  <h1>Architecture <span>Visualization</span></h1>
+  <p>Complete system diagram, app structure, admin data layer, and my honest recommendation on execution strategy.</p>
+  <div class="hero-tabs">
+    <button class="tab-btn active" onclick="showTab('arch')">01 · System Architecture</button>
+    <button class="tab-btn" onclick="showTab('apps')">02 · App Structure</button>
+    <button class="tab-btn" onclick="showTab('admin')">03 · Admin Data Layer</button>
+    <button class="tab-btn" onclick="showTab('strategy')">04 · Execution Strategy</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB 1: SYSTEM ARCHITECTURE
+══════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-arch">
+  <div class="sec-label">Section 01</div>
+  <h2 class="sec-title">Complete System Architecture</h2>
+  <p class="sec-desc">One unified platform — NOT separate apps per module. All 11 modules share one backend, one database, one frontend codebase. Shown below layer by layer.</p>
+
+  <!-- Overview stats -->
+  <div class="overview-grid">
+    <div class="ov-card"><div class="ov-num" style="color:var(--teal)">1</div><div class="ov-label">Codebase · All Modules</div></div>
+    <div class="ov-card"><div class="ov-num" style="color:var(--blue2)">4</div><div class="ov-label">Role-Based Portals</div></div>
+    <div class="ov-card"><div class="ov-num" style="color:var(--amber)">6</div><div class="ov-label">External Integrations</div></div>
+    <div class="ov-card"><div class="ov-num" style="color:var(--green)">11</div><div class="ov-label">Feature Modules</div></div>
+  </div>
+
+  <div class="arch-diagram">
+
+    <!-- LAYER 0: USERS -->
+    <div class="arch-layer">
+      <div class="arch-layer-tag">Users</div>
+      <div class="arch-nodes">
+        <div class="arch-node n-user">
+          <div class="icon">📱</div>
+          <div class="name">Patient</div>
+          <div class="sub">WhatsApp + Web Browser</div>
+        </div>
+        <div class="arch-node n-user">
+          <div class="icon">🩺</div>
+          <div class="name">Doctor (Field)</div>
+          <div class="sub">Mobile Web Browser</div>
+        </div>
+        <div class="arch-node n-user">
+          <div class="icon">👩‍⚕️</div>
+          <div class="name">Nurse / Attender</div>
+          <div class="sub">Mobile Web Browser</div>
+        </div>
+        <div class="arch-node n-user">
+          <div class="icon">🖥️</div>
+          <div class="name">Coordinator</div>
+          <div class="sub">Desktop Web Browser</div>
+        </div>
+        <div class="arch-node n-user">
+          <div class="icon">⚙️</div>
+          <div class="name">Admin</div>
+          <div class="sub">Desktop Web Browser</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR 1 -->
+    <div class="connector-row">
+      <div style="width:28px"></div>
+      <div class="connector-arrows">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);padding-left:8px">HTTPS · All Traffic</div>
+    </div>
+
+    <!-- LAYER 1: EDGE -->
+    <div class="arch-layer">
+      <div class="arch-layer-tag">Edge</div>
+      <div class="arch-nodes">
+        <div class="arch-node n-edge" style="min-width:160px">
+          <div class="icon">☁️</div>
+          <div class="name">AWS CloudFront CDN</div>
+          <div class="sub">Static assets · Global edge caching</div>
+        </div>
+        <div class="arch-node n-edge" style="min-width:160px">
+          <div class="icon">🔀</div>
+          <div class="name">Nginx Reverse Proxy</div>
+          <div class="sub">SSL termination · Load balancing</div>
+        </div>
+        <div class="arch-node n-edge" style="min-width:160px">
+          <div class="icon">🔐</div>
+          <div class="name">API Gateway / Rate Limiter</div>
+          <div class="sub">RBAC enforcement · Throttle · CORS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR 2 -->
+    <div class="connector-row">
+      <div style="width:28px"></div>
+      <div class="connector-arrows">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);padding-left:8px">Routed to App Layer</div>
+    </div>
+
+    <!-- LAYER 2: APPLICATION -->
+    <div class="arch-layer" style="gap:14px;align-items:stretch;">
+      <div class="arch-layer-tag">App</div>
+      <div class="arch-nodes" style="flex-direction:column;gap:12px;flex:1;">
+
+        <!-- Frontend -->
+        <div class="arch-node n-app primary" style="max-width:100%;width:100%;flex-direction:column;align-items:flex-start;padding:20px 24px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div class="icon" style="font-size:18px;margin-bottom:0;">⚛️</div>
+            <div>
+              <div class="name" style="font-size:14px;text-align:left;">Next.js 14 · Unified Frontend</div>
+              <div class="sub" style="text-align:left;">One codebase · 4 role-based portals · TypeScript + Tailwind + i18next (EN+Telugu)</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;">
+            <div style="padding:5px 12px;border-radius:5px;background:rgba(0,212,180,.1);border:1px solid rgba(0,212,180,.2);font-size:11px;color:var(--teal);font-family:var(--mono);">Patient Portal /book</div>
+            <div style="padding:5px 12px;border-radius:5px;background:rgba(41,121,255,.1);border:1px solid rgba(41,121,255,.2);font-size:11px;color:var(--blue2);font-family:var(--mono);">Doctor App /doctor</div>
+            <div style="padding:5px 12px;border-radius:5px;background:rgba(255,179,0,.1);border:1px solid rgba(255,179,0,.2);font-size:11px;color:var(--amber);font-family:var(--mono);">Coordinator /ops</div>
+            <div style="padding:5px 12px;border-radius:5px;background:rgba(224,64,251,.1);border:1px solid rgba(224,64,251,.2);font-size:11px;color:var(--purple);font-family:var(--mono);">Admin Panel /admin</div>
+          </div>
+        </div>
+
+        <!-- Backend -->
+        <div class="arch-node n-app" style="max-width:100%;width:100%;flex-direction:column;align-items:flex-start;padding:20px 24px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="icon" style="font-size:18px;margin-bottom:0;">⚡</div>
+            <div>
+              <div class="name" style="font-size:14px;text-align:left;">FastAPI · Modular Backend (Python 3.12)</div>
+              <div class="sub" style="text-align:left;">Domain-separated routers · SQLAlchemy ORM · Pydantic v2 · Alembic migrations · JWT Auth</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;width:100%;">
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/auth</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/patients</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/bookings</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/visits</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/dispatch</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/teleconsult</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/emr</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/whatsapp</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/careclose</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/diagnostics</span>
+            <span style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--tx2);">/dashboard</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CONNECTOR 3 -->
+    <div class="connector-row">
+      <div style="width:28px"></div>
+      <div class="connector-arrows">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+        <div class="arrow" style="transform:rotate(180deg)"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);padding-left:8px">Async Tasks + WebSockets</div>
+    </div>
+
+    <!-- LAYER 3: ASYNC -->
+    <div class="arch-layer">
+      <div class="arch-layer-tag">Async</div>
+      <div class="arch-nodes">
+        <div class="arch-node n-async">
+          <div class="icon">🔴</div>
+          <div class="name">Redis</div>
+          <div class="sub">Task queue · Session cache · Bot state · WebSocket pub/sub</div>
+        </div>
+        <div class="arch-node n-async">
+          <div class="icon">⚙️</div>
+          <div class="name">Celery Workers</div>
+          <div class="sub">WhatsApp dispatch · CareClose PDF · Follow-up scheduler · SLA watchdog</div>
+        </div>
+        <div class="arch-node n-async">
+          <div class="icon">🔌</div>
+          <div class="name">WebSocket Server</div>
+          <div class="sub">Live visit status · GPS stream to Command Center · Real-time alerts</div>
+        </div>
+        <div class="arch-node n-async">
+          <div class="icon">📋</div>
+          <div class="name">Celery Beat</div>
+          <div class="sub">Scheduled jobs · 48hr follow-ups · SLA breach checks · Daily reports</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR 4 -->
+    <div class="connector-row" style="display:grid;grid-template-columns:28px 1fr 1fr;gap:20px;">
+      <div></div>
+      <div style="display:flex;gap:24px;align-items:center;justify-content:center;">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head">↓</div></div>
+      </div>
+      <div style="display:flex;gap:24px;align-items:center;justify-content:center;">
+        <div class="arrow"><div class="arrow-line" style="background:linear-gradient(to bottom,var(--b2),var(--red));"></div><div class="arrow-head" style="color:var(--red);">↓</div></div>
+        <div class="arrow"><div class="arrow-line" style="background:linear-gradient(to bottom,var(--b2),var(--red));"></div><div class="arrow-head" style="color:var(--red);">↓</div></div>
+        <div class="arrow"><div class="arrow-line" style="background:linear-gradient(to bottom,var(--b2),var(--red));"></div><div class="arrow-head" style="color:var(--red);">↓</div></div>
+      </div>
+    </div>
+
+    <!-- LAYER 4: DATA + EXTERNAL (split) -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-left:36px;">
+
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;padding-left:4px;">Data Layer (Internal)</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="arch-node n-data" style="max-width:100%;flex-direction:row;gap:12px;justify-content:flex-start;padding:16px;">
+            <div class="icon" style="margin-bottom:0;font-size:18px;">🐘</div>
+            <div>
+              <div class="name" style="text-align:left;font-size:13px;">AWS RDS · PostgreSQL 16</div>
+              <div class="sub" style="text-align:left;">Primary data store · Multi-AZ · PHI encrypted at rest</div>
+            </div>
+          </div>
+          <div class="arch-node n-data" style="max-width:100%;flex-direction:row;gap:12px;justify-content:flex-start;padding:16px;">
+            <div class="icon" style="margin-bottom:0;font-size:18px;">🗄️</div>
+            <div>
+              <div class="name" style="text-align:left;font-size:13px;">AWS S3 + CloudFront</div>
+              <div class="sub" style="text-align:left;">Reports · Recordings · CareClose PDFs · Documents</div>
+            </div>
+          </div>
+          <div class="arch-node n-data" style="max-width:100%;flex-direction:row;gap:12px;justify-content:flex-start;padding:16px;">
+            <div class="icon" style="margin-bottom:0;font-size:18px;">⚡</div>
+            <div>
+              <div class="name" style="text-align:left;font-size:13px;">Redis Cache</div>
+              <div class="sub" style="text-align:left;">Hot data · Slots · Bot sessions · Rate limit counters</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;padding-left:4px;">External APIs (Integrations)</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="arch-node n-ext" style="max-width:100%;flex-direction:row;gap:12px;justify-content:flex-start;padding:14px;">
+            <div style="font-size:16px;">💬</div>
+            <div><div class="name" style="text-align:left;font-size:13px;">Meta WhatsApp Cloud API</div><div class="sub" style="text-align:left;">Templates · Bot sessions · Webhooks · Media send</div></div>
+          </div>
+          <div class="arch-node n-ext" style="max-width:100%;flex-direction:row;gap:12px;justify-content:flex-start;padding:14px;">
+            <div style="font-size:16px;">📹</div>
+            <div><div class="name" style="text-align:left;font-size:13px;">Daily.co Video SDK</div><div class="sub" style="text-align:left;">Teleconsult rooms · Recording · SmartConsult stream</div></div>
+          </div>
+          <div class="arch-node n-ext" style="max-width:100%;flex-direction:row;gap:12px;justify-content:flex-start;padding:14px;">
+            <div style="font-size:16px;">💳</div>
+            <div><div class="name" style="text-align:left;font-size:13px;">Razorpay + Firebase</div><div class="sub" style="text-align:left;">Payments + webhooks · OTP-based patient auth</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- end arch-diagram -->
+
+  <div class="tech-note" style="margin-top:28px;">
+    <strong>Key Insight:</strong> Every user type (patient, doctor, nurse, coordinator, admin) accesses the <strong>exact same domain</strong> and the same Next.js app. The app shows a completely different UI based on the JWT role. This is not 5 separate apps — it's 5 portals inside one app. Maintenance is unified. Deployments are one command. Bugs are fixed once for all users.
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     TAB 2: APP STRUCTURE
+══════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-apps">
+  <div class="sec-label">Section 02</div>
+  <h2 class="sec-title">ONE App — NOT 11 Separate Apps</h2>
+  <p class="sec-desc">The biggest architectural question answered clearly. Here's exactly how all 11 modules live inside a single, unified system.</p>
+
+  <div class="shared-banner">
+    <div class="sb-icon">🏗️</div>
+    <div class="sb-text">
+      <p><strong>Single codebase, 4 role-based portals, 11 modules as features — not separate apps.</strong> Think of it like how a hospital has one building but separate wards (OPD, ICU, radiology) — all connected, all sharing the same patient records. Building 11 separate apps would mean 11 databases to sync, 11 deployments to manage, and 11 codebases to maintain. That's the fastest path to a broken system.</p>
+    </div>
+  </div>
+
+  <div class="unified-grid">
+    <div class="portal-card pc-patient">
+      <div class="pc-role">Portal 01 · Patient Facing</div>
+      <h3>Patient Portal</h3>
+      <div class="pc-route">ayushzen.in/book</div>
+      <div class="pc-modules">
+        <span class="pc-mod">PriceFirst Pricing</span>
+        <span class="pc-mod">Book Service</span>
+        <span class="pc-mod">Track Visit</span>
+        <span class="pc-mod">Teleconsult Join</span>
+        <span class="pc-mod">My Records (EMR)</span>
+        <span class="pc-mod">Lab Reports</span>
+        <span class="pc-mod">Past Visits</span>
+        <span class="pc-mod">Prescriptions</span>
+      </div>
+    </div>
+
+    <div class="portal-card pc-doctor">
+      <div class="pc-role">Portal 02 · Doctor App</div>
+      <h3>Doctor App (Mobile-First)</h3>
+      <div class="pc-route">ayushzen.in/doctor</div>
+      <div class="pc-modules">
+        <span class="pc-mod">Today's Visits</span>
+        <span class="pc-mod">Patient Map + Navigate</span>
+        <span class="pc-mod">Vitals Entry</span>
+        <span class="pc-mod">SOAP Notes</span>
+        <span class="pc-mod">Prescription Writer</span>
+        <span class="pc-mod">Test Ordering</span>
+        <span class="pc-mod">Teleconsult Host</span>
+        <span class="pc-mod">SmartConsult</span>
+        <span class="pc-mod">CareClose Approve</span>
+      </div>
+    </div>
+
+    <div class="portal-card pc-coord">
+      <div class="pc-role">Portal 03 · Operations</div>
+      <h3>Coordinator / Ops Panel</h3>
+      <div class="pc-route">ayushzen.in/ops</div>
+      <div class="pc-modules">
+        <span class="pc-mod">Live Visit Map</span>
+        <span class="pc-mod">Booking Queue</span>
+        <span class="pc-mod">Assign Providers</span>
+        <span class="pc-mod">Nurse Dispatch</span>
+        <span class="pc-mod">Lab Assignment</span>
+        <span class="pc-mod">Alert Center</span>
+        <span class="pc-mod">WhatsApp Outbox</span>
+        <span class="pc-mod">SLA Monitor</span>
+      </div>
+    </div>
+
+    <div class="portal-card pc-admin">
+      <div class="pc-role">Portal 04 · Admin + Analytics</div>
+      <h3>Admin Panel</h3>
+      <div class="pc-route">ayushzen.in/admin</div>
+      <div class="pc-modules">
+        <span class="pc-mod">All Module Data</span>
+        <span class="pc-mod">Price Config</span>
+        <span class="pc-mod">Provider Management</span>
+        <span class="pc-mod">Service Areas</span>
+        <span class="pc-mod">Analytics Dashboard</span>
+        <span class="pc-mod">WhatsApp Templates</span>
+        <span class="pc-mod">Audit Logs</span>
+        <span class="pc-mod">System Health</span>
+        <span class="pc-mod">Reports Export</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Why unified -->
+  <h3 style="font-size:19px;font-weight:700;color:#fff;margin-bottom:16px;">Why One App Beats 11 Apps Every Time</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:28px;">
+    <div style="background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:20px;">
+      <div style="font-size:22px;margin-bottom:8px;">🔄</div>
+      <div style="font-weight:600;color:#fff;margin-bottom:6px;">Shared Database</div>
+      <div style="font-size:13px;color:var(--tx2);font-weight:300;line-height:1.6;">When a doctor writes a prescription, the patient sees it instantly in their portal and the admin sees it in reports. No sync delays. No data duplication. One truth.</div>
+    </div>
+    <div style="background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:20px;">
+      <div style="font-size:22px;margin-bottom:8px;">🚀</div>
+      <div style="font-weight:600;color:#fff;margin-bottom:6px;">One Deployment</div>
+      <div style="font-size:13px;color:var(--tx2);font-weight:300;line-height:1.6;">One git push deploys everything. Bug fix in CareClose? One deploy — all portals updated. With 11 apps you'd run 11 deployments, 11 CI pipelines, 11 servers to pay for.</div>
+    </div>
+    <div style="background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:20px;">
+      <div style="font-size:22px;margin-bottom:8px;">🧩</div>
+      <div style="font-weight:600;color:#fff;margin-bottom:6px;">Module Reuse</div>
+      <div style="font-size:13px;color:var(--tx2);font-weight:300;line-height:1.6;">The booking component is used in 3 portals. EMR is read in 2 portals. WhatsApp events are visible in 3 portals. Separate apps = rebuild each portal's view of the same data.</div>
+    </div>
+  </div>
+
+  <!-- Module-to-Portal mapping -->
+  <h3 style="font-size:19px;font-weight:700;color:#fff;margin-bottom:16px;">Which Portal Can Access Which Module</h3>
+  <div class="priority-matrix">
+    <div class="pm-header" style="text-align:left;min-width:160px;">Module</div>
+    <div class="pm-header" style="background:rgba(0,212,180,.08);color:var(--teal);">Patient</div>
+    <div class="pm-header" style="background:rgba(41,121,255,.08);color:var(--blue2);">Doctor</div>
+    <div class="pm-header" style="background:rgba(255,179,0,.08);color:var(--amber);">Coordinator</div>
+    <div class="pm-header" style="background:rgba(224,64,251,.08);color:var(--purple);">Admin</div>
+
+    <div class="pm-cell module-name">Patient Booking</div>
+    <div class="pm-cell w1c">✅ Create/View</div><div class="pm-cell w2c">📖 View Assigned</div><div class="pm-cell w3c">✅ All Bookings</div><div class="pm-cell w4c">✅ Full Control</div>
+
+    <div class="pm-cell module-name">PriceFirst</div>
+    <div class="pm-cell w1c">✅ See Prices</div><div class="pm-cell w2c">📖 View</div><div class="pm-cell w3c">📖 View</div><div class="pm-cell w4c">✅ Configure</div>
+
+    <div class="pm-cell module-name">Doctor Home Visit</div>
+    <div class="pm-cell w1c">📖 Track Status</div><div class="pm-cell w2c">✅ Manage Visit</div><div class="pm-cell w3c">✅ Oversee All</div><div class="pm-cell w4c">✅ Full View</div>
+
+    <div class="pm-cell module-name">Nurse Dispatch</div>
+    <div class="pm-cell w1c">📖 Status Only</div><div class="pm-cell w2c">—</div><div class="pm-cell w3c">✅ Assign/Track</div><div class="pm-cell w4c">✅ Full View</div>
+
+    <div class="pm-cell module-name">Teleconsult</div>
+    <div class="pm-cell w1c">✅ Join Call</div><div class="pm-cell w2c">✅ Host Call</div><div class="pm-cell w3c">📖 Monitor</div><div class="pm-cell w4c">✅ Full View</div>
+
+    <div class="pm-cell module-name">SmartConsult</div>
+    <div class="pm-cell w1c">📖 Status</div><div class="pm-cell w2c">✅ Field + Tele</div><div class="pm-cell w3c">📖 Monitor</div><div class="pm-cell w4c">✅ Full View</div>
+
+    <div class="pm-cell module-name">Basic EMR</div>
+    <div class="pm-cell w1c">✅ Own Records</div><div class="pm-cell w2c">✅ Patient Records</div><div class="pm-cell w3c">—</div><div class="pm-cell w4c">✅ Audit View</div>
+
+    <div class="pm-cell module-name">CareClose</div>
+    <div class="pm-cell w1c">📖 Receive WA</div><div class="pm-cell w2c">✅ Approve</div><div class="pm-cell w3c">✅ SLA Monitor</div><div class="pm-cell w4c">✅ Full View</div>
+
+    <div class="pm-cell module-name">WhatsApp Engine</div>
+    <div class="pm-cell w1c">📱 Receive Msgs</div><div class="pm-cell w2c">—</div><div class="pm-cell w3c">📖 Outbox View</div><div class="pm-cell w4c">✅ Configure</div>
+
+    <div class="pm-cell module-name">Command Center</div>
+    <div class="pm-cell w1c">—</div><div class="pm-cell w2c">📖 Own Status</div><div class="pm-cell w3c">✅ Ops Control</div><div class="pm-cell w4c">✅ Full Access</div>
+
+    <div class="pm-cell module-name">Diagnostics Lite</div>
+    <div class="pm-cell w1c">✅ Book + Reports</div><div class="pm-cell w2c">✅ Order Tests</div><div class="pm-cell w3c">✅ Lab Assign</div><div class="pm-cell w4c">✅ Full View</div>
+  </div>
+
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     TAB 3: ADMIN DATA LAYER
+══════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-admin">
+  <div class="sec-label">Section 03</div>
+  <h2 class="sec-title">How Admin Tracks All 11 Modules</h2>
+  <p class="sec-desc">The Admin panel is not a separate app — it's a privileged portal inside the same Next.js app with full read access to every module's data through a single aggregated API layer.</p>
+
+  <!-- Data sources -->
+  <h3 style="font-size:17px;font-weight:700;color:#fff;margin-bottom:16px;">Where Each Data Stream Comes From</h3>
+  <div class="data-flow">
+    <div class="df-card">
+      <div class="dfc-tag">Bookings & Revenue</div>
+      <h4>📅 Booking Module</h4>
+      <p>Every booking created, its status (pending/confirmed/cancelled/completed), price paid, payment method, and service type. Feeds the revenue analytics.</p>
+      <div class="df-source" style="background:rgba(0,212,180,.08);border:1px solid rgba(0,212,180,.2);color:var(--teal);">GET /admin/bookings/summary</div>
+    </div>
+    <div class="df-card">
+      <div class="dfc-tag">Field Operations</div>
+      <h4>🏠 Visit Module</h4>
+      <p>All active and completed visits, provider locations (GPS), visit durations, completion rates, and SLA breaches. Powers the live ops map.</p>
+      <div class="df-source" style="background:rgba(41,121,255,.08);border:1px solid rgba(41,121,255,.2);color:var(--blue2);">GET /admin/visits/live</div>
+    </div>
+    <div class="df-card">
+      <div class="dfc-tag">Provider Performance</div>
+      <h4>👩‍⚕️ Dispatch Module</h4>
+      <p>Every provider's active assignments, availability status, shift adherence, and patient rating. Feeds provider performance dashboards.</p>
+      <div class="df-source" style="background:rgba(255,179,0,.08);border:1px solid rgba(255,179,0,.2);color:var(--amber);">GET /admin/providers/stats</div>
+    </div>
+    <div class="df-card">
+      <div class="dfc-tag">Digital Health</div>
+      <h4>💻 Teleconsult + SmartConsult</h4>
+      <p>Session counts, average duration, completion vs dropout rates, and SmartConsult device utilization. Helps identify digital adoption trends.</p>
+      <div class="df-source" style="background:rgba(224,64,251,.08);border:1px solid rgba(224,64,251,.2);color:var(--purple);">GET /admin/teleconsult/metrics</div>
+    </div>
+    <div class="df-card">
+      <div class="dfc-tag">Patient Care Quality</div>
+      <h4>📋 CareClose Module</h4>
+      <p>Summary dispatch rates, average time-to-dispatch, doctor approval latency, and unanswered patient follow-up replies. Quality of care indicator.</p>
+      <div class="df-source" style="background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.2);color:var(--green);">GET /admin/careclose/sla</div>
+    </div>
+    <div class="df-card">
+      <div class="dfc-tag">Communication</div>
+      <h4>💬 WhatsApp Engine</h4>
+      <p>Messages sent/delivered/read by template type, failed deliveries, bot conversation completions, and opt-out rates. Communication health view.</p>
+      <div class="df-source" style="background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.2);color:#4dda80;">GET /admin/whatsapp/delivery</div>
+    </div>
+    <div class="df-card">
+      <div class="dfc-tag">Clinical Records</div>
+      <h4>🏥 EMR Module</h4>
+      <p>Total patient records, prescription volume, diagnosis frequency (useful for identifying common conditions in service area). PHI-safe aggregates only.</p>
+      <div class="df-source" style="background:rgba(255,82,82,.08);border:1px solid rgba(255,82,82,.2);color:var(--red);">GET /admin/emr/aggregates</div>
+    </div>
+    <div class="df-card">
+      <div class="dfc-tag">Diagnostics</div>
+      <h4>🔬 Diagnostics Lite</h4>
+      <p>Test orders placed, collection completion rates, partner lab report turnaround times, and pending report uploads. Diagnostics SLA view.</p>
+      <div class="df-source" style="background:rgba(255,109,0,.08);border:1px solid rgba(255,109,0,.2);color:var(--orange);">GET /admin/diagnostics/status</div>
+    </div>
+    <div class="df-card">
+      <div class="dfc-tag">System Health</div>
+      <h4>⚙️ Platform Layer</h4>
+      <p>API error rates, Celery worker health, Redis queue depth, PostgreSQL slow queries, and uptime. Prevents surprises during operations.</p>
+      <div class="df-source" style="background:rgba(255,179,0,.08);border:1px solid rgba(255,179,0,.2);color:var(--amber);">GET /admin/system/health</div>
+    </div>
+  </div>
+
+  <!-- How it works technically -->
+  <div class="admin-layer">
+    <h3>🏛️ How Admin Sees Everything — Technical Mechanism</h3>
+    <div class="admin-sources">
+      <div class="admin-source">
+        <div class="as-from">Mechanism 01</div>
+        <div class="as-title">Aggregated Admin APIs</div>
+        <div class="as-desc">FastAPI has a dedicated <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;">/admin/</code> router that queries multiple domain tables in a single request. Admin dashboard makes fewer, smarter API calls — not one call per module.</div>
+      </div>
+      <div class="admin-source">
+        <div class="as-from">Mechanism 02</div>
+        <div class="as-title">Server-Sent Events (SSE)</div>
+        <div class="as-desc">The Command Center live feed uses SSE — the server pushes real-time updates (new booking, visit status change, SLA breach) to the admin dashboard without polling. Zero delay operations view.</div>
+      </div>
+      <div class="admin-source">
+        <div class="as-from">Mechanism 03</div>
+        <div class="as-title">PostgreSQL Views</div>
+        <div class="as-desc">Admin summary data is pre-computed in PostgreSQL materialized views (refreshed every 5 min). The admin dashboard query is instant — no heavy joins at read time. Fast even at scale.</div>
+      </div>
+      <div class="admin-source">
+        <div class="as-from">Mechanism 04</div>
+        <div class="as-title">Audit Log Table</div>
+        <div class="as-desc">Every write operation across all modules appends a row to a central <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;">audit_events</code> table. Admin can query: who did what, when, from which module. Full traceability.</div>
+      </div>
+      <div class="admin-source">
+        <div class="as-from">Mechanism 05</div>
+        <div class="as-title">Role-Scoped Data Access</div>
+        <div class="as-desc">JWT tokens contain role claim. FastAPI middleware enforces that <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;">role=admin</code> is required for all <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;">/admin/*</code> routes. PostgreSQL Row-Level Security adds a second enforcement layer. Double protection.</div>
+      </div>
+      <div class="admin-source">
+        <div class="as-from">Mechanism 06</div>
+        <div class="as-title">Data Export</div>
+        <div class="as-desc">Admin panel has CSV/Excel export for all modules. Powered by background Celery task (for large exports) — prevents API timeout on large datasets. Download link sent to admin email when ready.</div>
+      </div>
+    </div>
+    <div class="admin-how">
+      <div class="how-pill"><span class="dot"></span>One Login — Full Visibility</div>
+      <div class="how-pill"><span class="dot"></span>Live SSE Feed</div>
+      <div class="how-pill"><span class="dot"></span>Materialized Views</div>
+      <div class="how-pill"><span class="dot"></span>Central Audit Log</div>
+      <div class="how-pill"><span class="dot"></span>Data Export (CSV/XLSX)</div>
+      <div class="how-pill"><span class="dot"></span>System Health Monitor</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     TAB 4: EXECUTION STRATEGY
+══════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-strategy">
+  <div class="sec-label">Section 04</div>
+  <h2 class="sec-title">Execution Strategy — My Honest Take</h2>
+  <p class="sec-desc">You asked the right question. Here's a direct comparison with a concrete recommendation.</p>
+
+  <!-- Architect's take -->
+  <div class="architects-take">
+    <div class="at-header">
+      <div class="at-avatar">🏗️</div>
+      <div>
+        <h3>Architect's Assessment</h3>
+        <p>Based on 11-module scope + 5-week timeline + real patient operations target</p>
+      </div>
+    </div>
+    <div class="at-body">
+      <p>The client's instinct to build everything in Phase 1 comes from a good place — they want a <strong>complete product</strong>. But here's the problem: building 11 modules simultaneously means <em>zero of them get tested with real patients until Week 5</em>. By the time you find that the booking flow has friction, the WhatsApp templates are confusing patients, or the coordinator dashboard is missing a critical column — you've already built 8 more modules on top of those assumptions.</p>
+
+      <p>Your instinct is correct — <strong>solve one problem at a time, get real feedback, then build the next layer on validated ground.</strong> The home visit booking + WhatsApp confirmation loop is the core transaction. If that's broken or clunky, nothing else matters. Get that right first with 10 real patients, then expand.</p>
+
+      <p>The good news: a <strong>priority-wave model fits inside 5 weeks</strong>. You're not slowing down — you're sequencing intelligently. Wave 1 delivers something real by Day 14. <em>Real patients, real visits, real WhatsApp messages, real feedback.</em> Then Wave 2 and 3 are built on a validated foundation rather than assumptions.</p>
+    </div>
+    <div class="verdict">
+      <div class="v-icon">⚖️</div>
+      <p>Recommendation: <span>Adopt the Priority Wave model</span> — present it to the client as the same 5-week scope but sequenced so real operations start in Week 2, not Week 5. Frame it as "go-live in stages" not "delay". The client gets live patients earlier. You get feedback before building advanced modules.</p>
+    </div>
+  </div>
+
+  <!-- Compare -->
+  <h3 style="font-size:19px;font-weight:700;color:#fff;margin-bottom:18px;">Client's Approach vs Recommended Approach</h3>
+  <div class="strategy-compare">
+    <div class="strategy-card sc-chaos">
+      <div class="sc-header">
+        <h3>❌ Build All 11 at Once</h3>
+        <p>Client's current Phase 1 vision</p>
+      </div>
+      <div class="sc-body">
+        <div class="sc-item"><div class="si-icon">⚠️</div><div>11 parallel workstreams. Team context-switches between booking, SmartConsult, diagnostics and WhatsApp simultaneously. Quality drops in all of them.</div></div>
+        <div class="sc-item"><div class="si-icon">⚠️</div><div>No real patients until Week 5. Feedback arrives too late to change Week 2 decisions. You've already built the wrong thing and have to rebuild it.</div></div>
+        <div class="sc-item"><div class="si-icon">⚠️</div><div>Bugs in core booking cascade across SmartConsult, CareClose, EMR — everything that depends on a booking existing. One broken table breaks 8 modules.</div></div>
+        <div class="sc-item"><div class="si-icon">⚠️</div><div>Week 5 becomes a panic zone: UAT of 11 modules simultaneously is impossible in 5 days. P1 bugs pile up with no buffer to fix them.</div></div>
+        <div class="sc-item"><div class="si-icon">⚠️</div><div>SmartConsult (device-dependent) and Diagnostics (partner-dependent) have external blockers that stall the whole sprint if they slip.</div></div>
+      </div>
+    </div>
+
+    <div class="strategy-card sc-wave">
+      <div class="sc-header">
+        <h3>✅ Priority Wave Model</h3>
+        <p>Recommended — same 5-week window</p>
+      </div>
+      <div class="sc-body">
+        <div class="sc-item"><div class="si-icon">✅</div><div>Each wave has a focused scope. Team goes deep on 3–4 modules at a time. Better code, better UX, fewer bugs. Quality compounds upward.</div></div>
+        <div class="sc-item"><div class="si-icon">✅</div><div>Real patients from Day 14 (Wave 1 go-live). That's 3 weeks of real feedback before Wave 3 is built. Course corrections happen early, not at go-live.</div></div>
+        <div class="sc-item"><div class="si-icon">✅</div><div>Core booking and visit lifecycle is rock-solid before SmartConsult and Diagnostics are built on top of it. Foundation is tested before the roof goes up.</div></div>
+        <div class="sc-item"><div class="si-icon">✅</div><div>External blockers (device procurement, partner lab onboarding, WhatsApp template approval) are isolated in Wave 3/4 — they don't block Wave 1 go-live.</div></div>
+        <div class="sc-item"><div class="si-icon">✅</div><div>Client sees working software and real patients every 1–1.5 weeks. Confidence and trust build through the project, not just at the end.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave diagram -->
+  <h3 style="font-size:19px;font-weight:700;color:#fff;margin-bottom:20px;">Priority Wave Execution Plan</h3>
+  <div class="waves-diagram">
+
+    <div class="wave-block w1">
+      <div class="wave-badge">
+        <div class="wave-num">WAVE 1</div>
+        <div class="wave-name">THE REVENUE ENGINE</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);margin-top:4px;text-align:center;">Week 1–2 · Days 1–14</div>
+      </div>
+      <div class="wave-content">
+        <h4>Core Transaction Loop — Go-Live Ready</h4>
+        <div class="wc-period">Focus: Can a patient book a doctor? Can the doctor complete the visit? Does WhatsApp confirm everything?</div>
+        <div class="wave-modules">
+          <span class="wmod">Patient Booking</span>
+          <span class="wmod">PriceFirst</span>
+          <span class="wmod">Doctor Home Visit</span>
+          <span class="wmod">Auth + RBAC</span>
+          <span class="wmod">WhatsApp (Core)</span>
+          <span class="wmod">Command Center v1 (Map)</span>
+        </div>
+        <div class="wave-outcome">✅ Real patients served. Revenue starts. Core loop validated.</div>
+      </div>
+      <div class="wave-arrow">↓</div>
+    </div>
+
+    <div class="wave-block w2">
+      <div class="wave-badge">
+        <div class="wave-num">WAVE 2</div>
+        <div class="wave-name">THE CARE LAYER</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);margin-top:4px;text-align:center;">Week 2.5–3.5 · Days 15–24</div>
+      </div>
+      <div class="wave-content">
+        <h4>Professional Care Documentation + Staff Operations</h4>
+        <div class="wc-period">Focus: Does the visit leave a proper record? Does the patient get a summary? Can nursing be dispatched?</div>
+        <div class="wave-modules">
+          <span class="wmod">Basic EMR</span>
+          <span class="wmod">CareClose Engine</span>
+          <span class="wmod">Nurse / Attender Dispatch</span>
+          <span class="wmod">WhatsApp (Full Automation)</span>
+        </div>
+        <div class="wave-outcome">✅ Full home visit loop. Patients receive care summaries. Staff operations running.</div>
+      </div>
+      <div class="wave-arrow">↓</div>
+    </div>
+
+    <div class="wave-block w3">
+      <div class="wave-badge">
+        <div class="wave-num">WAVE 3</div>
+        <div class="wave-name">DIGITAL SERVICES</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);margin-top:4px;text-align:center;">Week 3.5–4.5 · Days 25–31</div>
+      </div>
+      <div class="wave-content">
+        <h4>Remote Care + Premium Consultation</h4>
+        <div class="wc-period">Focus: Can a patient consult a doctor without a home visit? Does SmartConsult add genuine clinical value?</div>
+        <div class="wave-modules">
+          <span class="wmod">Teleconsultation</span>
+          <span class="wmod">SmartConsult (Hybrid)</span>
+          <span class="wmod">Command Center (Full)</span>
+          <span class="wmod">Admin Panel</span>
+        </div>
+        <div class="wave-outcome">✅ Remote care available. Operations fully visible. 40+ days of real feedback incorporated.</div>
+      </div>
+      <div class="wave-arrow">↓</div>
+    </div>
+
+    <div class="wave-block w4">
+      <div class="wave-badge">
+        <div class="wave-num">WAVE 4</div>
+        <div class="wave-name">EXTENSIONS + QA</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);margin-top:4px;text-align:center;">Week 4.5–5 · Days 32–35</div>
+      </div>
+      <div class="wave-content">
+        <h4>Diagnostics, Final QA, Production Hardening</h4>
+        <div class="wc-period">Focus: Partner integrations, diagnostics flow, performance testing, UAT, production go-live on full platform.</div>
+        <div class="wave-modules">
+          <span class="wmod">Diagnostics Lite</span>
+          <span class="wmod">Lab Partner Portal</span>
+          <span class="wmod">Full QA + Load Test</span>
+          <span class="wmod">UAT + Staff Training</span>
+          <span class="wmod">Production Deploy</span>
+        </div>
+        <div class="wave-outcome">✅ All 11 modules live. Zero P1 bugs. Full platform operational. Real feedback from Waves 1–3 baked in.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Final comparison timeline -->
+  <div style="margin-top:32px;background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:28px;">
+    <h3 style="font-size:17px;font-weight:700;color:#fff;margin-bottom:20px;">Timeline Comparison — Same 5 Weeks, Very Different Outcomes</h3>
+    <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:2px;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);padding:10px;"></div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--red);padding:10px 14px;background:rgba(255,82,82,.06);border-radius:6px 6px 0 0;text-align:center;border:1px solid rgba(255,82,82,.15);border-bottom:none;">❌ All-at-Once Model</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--teal);padding:10px 14px;background:rgba(0,212,180,.06);border-radius:6px 6px 0 0;text-align:center;border:1px solid rgba(0,212,180,.15);border-bottom:none;">✅ Priority Wave Model</div>
+
+      <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);padding:10px;border-top:1px solid var(--b1);">Week 1</div>
+      <div style="font-size:12.5px;color:var(--tx2);padding:10px 14px;background:rgba(255,82,82,.03);border:1px solid rgba(255,82,82,.1);border-top:none;">Building 11 modules simultaneously. No real user yet.</div>
+      <div style="font-size:12.5px;color:var(--tx2);padding:10px 14px;background:rgba(0,212,180,.03);border:1px solid rgba(0,212,180,.1);border-top:none;">Booking + PriceFirst + Auth + WhatsApp (base) done. Staging live.</div>
+
+      <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);padding:10px;">Week 2</div>
+      <div style="font-size:12.5px;color:var(--tx2);padding:10px 14px;background:rgba(255,82,82,.03);border:1px solid rgba(255,82,82,.1);border-top:none;">Still building. 11 partial modules. Nothing complete. No feedback.</div>
+      <div style="font-size:12.5px;color:var(--teal);padding:10px 14px;background:rgba(0,212,180,.05);border:1px solid rgba(0,212,180,.15);border-top:none;font-weight:500;">🟢 Wave 1 Go-Live. Real patients book. First real visit completed. First WhatsApp sent.</div>
+
+      <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);padding:10px;">Week 3</div>
+      <div style="font-size:12.5px;color:var(--tx2);padding:10px 14px;background:rgba(255,82,82,.03);border:1px solid rgba(255,82,82,.1);border-top:none;">Integration problems appearing. Modules depend on each other, bugs cascade.</div>
+      <div style="font-size:12.5px;color:var(--tx2);padding:10px 14px;background:rgba(0,212,180,.03);border:1px solid rgba(0,212,180,.1);border-top:none;">Wave 1 feedback incorporated. EMR + CareClose + Dispatch built on solid core.</div>
+
+      <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);padding:10px;">Week 4</div>
+      <div style="font-size:12.5px;color:var(--tx2);padding:10px 14px;background:rgba(255,82,82,.03);border:1px solid rgba(255,82,82,.1);border-top:none;">Trying to integrate 11 things at once. QA overwhelmed. Schedule slipping.</div>
+      <div style="font-size:12.5px;color:var(--tx2);padding:10px 14px;background:rgba(0,212,180,.03);border:1px solid rgba(0,212,180,.1);border-top:none;">Teleconsult + SmartConsult + Admin Panel completed. Full ops visibility live.</div>
+
+      <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);padding:10px;">Week 5</div>
+      <div style="font-size:12.5px;color:var(--red);padding:10px 14px;background:rgba(255,82,82,.06);border:1px solid rgba(255,82,82,.15);border-top:none;">Panic UAT. Dozens of bugs. Scope reduction. "We'll fix it post-launch." Client disappointed.</div>
+      <div style="font-size:12.5px;color:var(--teal);padding:10px 14px;background:rgba(0,212,180,.06);border:1px solid rgba(0,212,180,.15);border-top:none;font-weight:500;">🚀 Diagnostics + full QA + production deploy. All 11 modules. 3 weeks of real feedback baked in.</div>
+    </div>
+  </div>
+
+  <div class="tech-note" style="margin-top:24px;">
+    <strong>How to frame this for the client:</strong> "We're delivering the same 11 modules in the same 5 weeks — but sequenced so your coordinators can start taking real bookings in Week 2 instead of Week 5. Every module we build after that is built on a foundation your team has already used in production." That's not a delay — that's a better delivery.
+  </div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>

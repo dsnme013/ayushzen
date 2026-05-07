@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayushzen — Phase 1 Execution Proposal · MGCV Tech Pvt Ltd</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060d1a;
+  --surface: #0d1a2e;
+  --surface2: #132035;
+  --border: #1e3050;
+  --teal: #00c9a7;
+  --teal-dim: rgba(0,201,167,0.10);
+  --teal-glow: rgba(0,201,167,0.22);
+  --red: #ff4d4d;
+  --red-dim: rgba(255,77,77,0.10);
+  --yellow: #f5c542;
+  --yellow-dim: rgba(245,197,66,0.10);
+  --blue: #4da6ff;
+  --blue-dim: rgba(77,166,255,0.10);
+  --purple: #b57bee;
+  --purple-dim: rgba(181,123,238,0.10);
+  --text: #e8edf5;
+  --text-dim: #8899b0;
+  --text-faint: #4a5f78;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.company-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: 0.5px;
+}
+.company-contact {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.contact-item {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.contact-item a { color: var(--text-dim); text-decoration: none; }
+.contact-item a:hover { color: var(--teal); }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #060d1a 0%, #091525 60%, #061020 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 56px 60px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,201,167,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; left: 30%;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(77,166,255,0.04) 0%, transparent 65%);
+  pointer-events: none;
+}
+.header-for {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.header-to {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--teal);
+  letter-spacing: 1px;
+  margin-bottom: 28px;
+}
+.header-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #fff;
+  margin-bottom: 10px;
+}
+.header-title span { color: var(--teal); }
+.header-sub {
+  color: var(--text-dim);
+  font-size: 17px;
+  font-weight: 300;
+  max-width: 680px;
+  margin-bottom: 36px;
+  line-height: 1.6;
+}
+.header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pill {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.pill strong { color: var(--text); }
+.pill.highlight {
+  background: var(--teal-dim);
+  border-color: rgba(0,201,167,0.3);
+}
+.pill.highlight strong { color: var(--teal); }
+
+/* NAV */
+.nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 60px;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-tab {
+  padding: 16px 22px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-faint);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.nav-tab:hover { color: var(--text-dim); }
+.nav-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+/* CONTENT */
+.content { max-width: 1160px; margin: 0 auto; padding: 52px 60px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* SECTION HEADER */
+.sh { margin-bottom: 36px; }
+.sh-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--teal);
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.sh-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.sh-desc { color: var(--text-dim); font-size: 15px; max-width: 680px; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 18px;
+}
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.icon {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.it { background: var(--teal-dim); }
+.iy { background: var(--yellow-dim); }
+.ib { background: var(--blue-dim); }
+.ir { background: var(--red-dim); }
+.ip { background: var(--purple-dim); }
+
+/* BADGES */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+.bt { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(0,201,167,0.25); }
+.by { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(245,197,66,0.25); }
+.bb { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(77,166,255,0.25); }
+.br { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,77,77,0.25); }
+.bp { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(181,123,238,0.25); }
+.bg { background: rgba(255,255,255,0.05); color: var(--text-dim); border: 1px solid var(--border); }
+
+/* GRID */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+@media(max-width:900px){ .g2,.g3{ grid-template-columns:1fr; } }
+
+/* TABLE */
+.tw { overflow-x: auto; margin: 14px 0; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  background: var(--surface2);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(30,48,80,0.45);
+  font-size: 13.5px;
+  color: var(--text-dim);
+  vertical-align: top;
+}
+td strong { color: var(--text); }
+tr:last-child td { border-bottom: none; }
+
+/* PRINCIPLE */
+.principle {
+  background: linear-gradient(135deg, rgba(0,201,167,0.07), rgba(0,201,167,0.02));
+  border: 1px solid rgba(0,201,167,0.18);
+  border-radius: 12px;
+  padding: 26px;
+  margin-bottom: 22px;
+}
+.pq {
+  font-size: 18px;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.pa {
+  font-size: 11px;
+  color: var(--teal);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 1px;
+}
+
+/* STACK ROW */
+.sr {
+  display: grid;
+  grid-template-columns: 155px 1fr 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(30,48,80,0.4);
+  align-items: start;
+}
+.sr:last-child { border-bottom: none; }
+.sl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding-top: 3px;
+}
+.st { color: var(--text); font-weight: 500; font-size: 14px; }
+.sw { font-size: 12.5px; color: var(--text-dim); }
+
+/* TIMELINE */
+.tl { position: relative; padding-left: 26px; }
+.tl::before {
+  content: '';
+  position: absolute;
+  left: 7px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--teal), var(--border));
+}
+.tl-item { position: relative; margin-bottom: 30px; padding-left: 22px; }
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -19px; top: 7px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-dim);
+}
+.tw-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--teal);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.tw-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.chip.c { border-color: rgba(0,201,167,0.3); color: var(--teal); background: var(--teal-dim); }
+.gate {
+  background: var(--surface2);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 10px;
+}
+.gate strong { color: var(--teal); }
+
+/* MILESTONE */
+.mc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 28px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.mc::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--teal);
+}
+.mn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.mt-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.mc-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.mc-cost {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--teal);
+  white-space: nowrap;
+}
+
+/* COST TOTAL */
+.ct {
+  background: linear-gradient(135deg, #071a10, #060d1a);
+  border: 1px solid rgba(0,201,167,0.28);
+  border-radius: 16px;
+  padding: 36px;
+  text-align: center;
+  margin-top: 24px;
+}
+.ct-label { color: var(--text-dim); font-size: 13px; margin-bottom: 8px; }
+.ct-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  color: var(--teal);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.ct-note { color: var(--text-faint); font-size: 12.5px; }
+
+/* TEAM CARD */
+.tm {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.tm-role { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.tm-count { display: inline-block; background: var(--teal-dim); color: var(--teal); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-bottom: 10px; }
+.tm-owns { font-size: 12.5px; color: var(--text-dim); }
+.tm-owns strong { color: var(--text); }
+
+/* PROCESS CARD */
+.proc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  border-top: 3px solid var(--teal);
+}
+.proc-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--teal);
+  opacity: 0.3;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.proc-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.proc-desc { font-size: 13px; color: var(--text-dim); }
+
+/* DIVIDER */
+.div { height: 1px; background: var(--border); margin: 30px 0; }
+
+/* CRITICAL */
+.crit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: rgba(255,77,77,0.05);
+  border: 1px solid rgba(255,77,77,0.14);
+  margin-bottom: 10px;
+}
+.crit-num { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--red); min-width: 28px; }
+
+/* COMPLIANCE */
+.comp-item {
+  padding: 16px;
+  background: var(--surface2);
+  border-radius: 8px;
+  border-left: 3px solid var(--teal);
+  margin-bottom: 10px;
+}
+.comp-title { font-weight: 600; color: var(--text); font-size: 14px; margin-bottom: 4px; }
+.comp-desc { font-size: 12.5px; color: var(--text-dim); }
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.footer-brand { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--teal); }
+.footer-contact { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="company-name">MGCV TECH PVT LTD</div>
+  <div class="company-contact">
+    <div class="contact-item"><a href="http://www.mg3verse.com" target="_blank">www.mg3verse.com</a></div>
+    <div class="contact-item"><a href="mailto:nithish@mg3verse.com">nithish@mg3verse.com</a></div>
+    <div class="contact-item"><a href="tel:8309474026">+91 83094 74026</a></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-for">PROPOSAL PREPARED FOR</div>
+  <div class="header-to">Dr. Prasad · Ayushzen · May 2026 · Confidential</div>
+  <div class="header-title">AYUSHZEN<br><span>Phase 1 — Execution Plan</span></div>
+  <div class="header-sub">A production-ready home healthcare platform for real patient operations from Day 1. 11 core modules. 5-week delivery. Milestone-locked payments.</div>
+  <div class="header-pills">
+    <div class="pill"><strong>11 Modules</strong> · Full Phase 1 Scope</div>
+    <div class="pill"><strong>5 Weeks</strong> · 4 Build + 1 Pilot</div>
+    <div class="pill"><strong>9-Person</strong> · Dedicated Team</div>
+    <div class="pill highlight"><strong>₹14,00,000</strong> · Milestone-Locked Development</div>
+    <div class="pill"><strong>English + Telugu</strong> · Multilingual</div>
+    <div class="pill"><strong>DPDP 2023 + Telemedicine 2020</strong> · Compliant</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-tab active" onclick="show('overview',this)">Overview</div>
+  <div class="nav-tab" onclick="show('approach',this)">Our Approach</div>
+  <div class="nav-tab" onclick="show('stack',this)">Tech Stack</div>
+  <div class="nav-tab" onclick="show('team',this)">Team</div>
+  <div class="nav-tab" onclick="show('timeline',this)">5-Week Plan</div>
+  <div class="nav-tab" onclick="show('scope',this)">MVP Scope</div>
+  <div class="nav-tab" onclick="show('milestones',this)">Milestones & Cost</div>
+  <div class="nav-tab" onclick="show('compliance',this)">Compliance</div>
+  <div class="nav-tab" onclick="show('process',this)">Our Process</div>
+</nav>
+
+<div class="content">
+
+<!-- ═══════════════ OVERVIEW ═══════════════ -->
+<div class="section active" id="overview">
+  <div class="sh">
+    <div class="sh-label">What We Are Building</div>
+    <div class="sh-title">Ayushzen Phase 1 — Executive Summary</div>
+    <div class="sh-desc">A direct response to your two-phase brief. Every module you named is covered. This document is the complete execution plan — no placeholders, no "TBD."</div>
+  </div>
+
+  <div class="principle">
+    <div class="pq">"Phase 1 is not a prototype. It is a production system capable of handling real patient operations from Day 1 — booking, dispatch, visits, teleconsult, EMR, CareClose, and diagnostics — all connected, all working."</div>
+    <div class="pa">// MGCV TECH PVT LTD · AYUSHZEN PHASE 1</div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><div class="icon it">✓</div> 11 Confirmed Phase 1 Modules</div>
+      <div class="chips" style="margin-top:4px;">
+        <span class="badge bt">Patient Booking System</span>
+        <span class="badge bt">Doctor Home Visit</span>
+        <span class="badge bt">Nurse / Attender Dispatch</span>
+        <span class="badge bt">Teleconsultation</span>
+        <span class="badge bt">SmartConsult</span>
+        <span class="badge bt">CareClose Engine</span>
+        <span class="badge bt">WhatsApp Automation</span>
+        <span class="badge bt">PriceFirst</span>
+        <span class="badge bt">Basic EMR</span>
+        <span class="badge bt">Command Center</span>
+        <span class="badge bt">Diagnostics Lite</span>
+      </div>
+      <div class="div" style="margin:16px 0 12px;"></div>
+      <p style="font-size:12.5px; color:var(--text-dim); margin-bottom:10px;">Deliberately excluded from Phase 1 (shared for transparency):</p>
+      <div class="chips">
+        <span class="badge bg">ICU workflows</span>
+        <span class="badge bg">AI recommendations</span>
+        <span class="badge bg">Insurance billing</span>
+        <span class="badge bg">Bluetooth device streaming</span>
+        <span class="badge bg">ABDM certification</span>
+        <span class="badge bg">LIS API integration</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon ir">!</div> The 5 Things That Must Never Break</div>
+      <div class="crit"><div class="crit-num">1</div><div style="font-size:13.5px;"><strong>Booking confirmation</strong> — patient trusts this moment</div></div>
+      <div class="crit"><div class="crit-num">2</div><div style="font-size:13.5px;"><strong>Nurse dispatch + live GPS</strong> — family is watching in real time</div></div>
+      <div class="crit"><div class="crit-num">3</div><div style="font-size:13.5px;"><strong>EMR write</strong> — clinical record, data loss is a patient safety event</div></div>
+      <div class="crit"><div class="crit-num">4</div><div style="font-size:13.5px;"><strong>CareClose delivery</strong> — the trust moment after every interaction</div></div>
+      <div class="crit"><div class="crit-num">5</div><div style="font-size:13.5px;"><strong>Emergency escalation</strong> — no failure tolerance, ever</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon ib">◉</div> How Ayushzen Solves What No Platform Has Solved</div>
+    <div class="tw">
+      <table>
+        <tr><th>The Problem in Indian Home Healthcare</th><th>What Ayushzen Phase 1 Fixes</th></tr>
+        <tr><td><strong>Stranger at the door</strong> — patient and family don't know who is coming</td><td>Nurse intro card with photo, name, verified credentials via WhatsApp 30 min before arrival</td></tr>
+        <tr><td><strong>Post-visit information blackout</strong> — family gets no summary after nurse leaves</td><td>CareClose: AI-generated plain-language summary in English + Telugu within 60 seconds of visit close</td></tr>
+        <tr><td><strong>No family visibility</strong> — son in Bangalore has no idea what's happening at home</td><td>Live GPS on family app during visit. WhatsApp updates at every stage.</td></tr>
+        <tr><td><strong>Cost shock at booking</strong> — price revealed only after commitment</td><td>PriceFirst: exact price shown before any booking is confirmed</td></tr>
+        <tr><td><strong>No care coordination loop</strong> — patient, family, nurse, doctor all disconnected</td><td>All four roles connected through a single platform with real-time shared context</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ APPROACH ═══════════════ -->
+<div class="section" id="approach">
+  <div class="sh">
+    <div class="sh-label">Technical Philosophy</div>
+    <div class="sh-title">Our Approach to Phase 1</div>
+    <div class="sh-desc">We've designed this system around one principle: operational reliability before automation complexity. Here's the reasoning behind every major decision.</div>
+  </div>
+
+  <div class="g3" style="margin-bottom:20px;">
+    <div class="card" style="border-top:3px solid var(--teal); margin-bottom:0;">
+      <div class="card-title" style="font-size:15px;"><div class="icon it">①</div> Execution Over Automation</div>
+      <p style="font-size:13px; color:var(--text-dim);">Phase 1 prioritizes human-assisted workflows that work reliably, not AI-driven automation that needs months of training data. Manual dispatch with coordinator override. Template WhatsApp, not conversational AI. Every automation layer is added in Phase 2 on top of a stable foundation.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--blue); margin-bottom:0;">
+      <div class="card-title" style="font-size:15px;"><div class="icon ib">②</div> One App, Four Portals</div>
+      <p style="font-size:13px; color:var(--text-dim);">Rather than building 4 separate apps, we use a single codebase with role-based dashboards. Patient, Family, Nurse, Doctor, and Admin each see a completely different experience — but all share one data layer, one notification pipeline, and one EMR. This cuts development time by 40% and eliminates data sync issues.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--yellow); margin-bottom:0;">
+      <div class="card-title" style="font-size:15px;"><div class="icon iy">③</div> WhatsApp as the Front Door</div>
+      <p style="font-size:13px; color:var(--text-dim);">Every patient-facing communication runs through WhatsApp — booking confirmation, nurse intro card, live visit updates, CareClose summary, lab reports. This means a 63-year-old diabetic on a ₹6,000 phone is included from Day 1. No app download required for the first booking.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon it">≡</div> End-to-End Patient Journey — How the System Works</div>
+    <div class="tw">
+      <table>
+        <tr><th>Step</th><th>What Happens</th><th>How Patient / Family Experiences It</th></tr>
+        <tr><td><span class="badge bt">1</span></td><td><strong>Booking</strong> — patient books via app or WhatsApp. PriceFirst shows exact cost.</td><td>WhatsApp: "Your nurse visit is confirmed for 10 AM. Cost: ₹800. Booking ID: AY2026."</td></tr>
+        <tr><td><span class="badge bt">2</span></td><td><strong>Dispatch</strong> — coordinator assigns nearest available verified nurse from Command Center.</td><td>WhatsApp: "Nurse Lakshmi (photo, verified badge, 4.8★) will arrive by 9:45 AM."</td></tr>
+        <tr><td><span class="badge bt">3</span></td><td><strong>Travel + GPS</strong> — nurse travels to patient. Family sees live GPS on family app.</td><td>Family app: live map with nurse location. "Nurse is 12 min away."</td></tr>
+        <tr><td><span class="badge bt">4</span></td><td><strong>Geo-fence check-in</strong> — visit starts automatically when nurse arrives within 100m.</td><td>WhatsApp: "Nurse Lakshmi has arrived and started your visit."</td></tr>
+        <tr><td><span class="badge bt">5</span></td><td><strong>Vitals + notes</strong> — nurse enters BP, SpO2, temperature, pulse, wound notes in structured form.</td><td>Doctor sees real-time EMR update on doctor app.</td></tr>
+        <tr><td><span class="badge bt">6</span></td><td><strong>Visit complete</strong> — nurse closes visit. CareClose AI pipeline triggered automatically.</td><td>WhatsApp: "Visit completed. Summary in 60 seconds."</td></tr>
+        <tr><td><span class="badge bt">7</span></td><td><strong>CareClose</strong> — GPT-4o generates 3-line plain-language summary from structured visit data.</td><td>Telugu WhatsApp: "బీపీ: 120/80. SpO2: 98%. మందులు అప్‌డేట్ అయ్యాయి. 3 రోజుల్లో తదుపరి సందర్శన."</td></tr>
+        <tr><td><span class="badge bt">8</span></td><td><strong>Payment + EMR</strong> — Razorpay UPI collected. Full visit record written to EMR.</td><td>WhatsApp payment link. Permanent record in patient profile.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-top:4px;">
+    <div class="card">
+      <div class="card-title"><div class="icon iy">◎</div> SmartConsult — How It Works in Phase 1</div>
+      <p style="font-size:13px; color:var(--text-dim); margin-bottom:12px;">SmartConsult replicates 70% of an in-person consultation remotely without any Bluetooth devices in Phase 1:</p>
+      <div class="chips">
+        <span class="chip c">Nurse dispatched to patient home</span>
+        <span class="chip c">Vitals collected manually (BP, SpO2, temp, pulse)</span>
+        <span class="chip c">Senior doctor joins via 3-way video call</span>
+        <span class="chip c">Doctor examines via camera + nurse guidance</span>
+        <span class="chip c">Prescription issued while nurse is present</span>
+        <span class="chip c">SmartConsult note written to EMR</span>
+      </div>
+      <p style="font-size:12px; color:var(--text-faint); margin-top:12px;">Phase 2 addition: Bluetooth stethoscope (Eko CORE) for live heart/lung audio streaming to doctor.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon ib">◎</div> Diagnostics Lite — Partner Model</div>
+      <p style="font-size:13px; color:var(--text-dim); margin-bottom:12px;">No full lab system required. Phase 1 uses a partner aggregation model:</p>
+      <div class="chips">
+        <span class="chip c">Doctor orders test from patient's EMR</span>
+        <span class="chip c">Coordinator assigns partner lab (Thyrocare/Dr. Lal/local)</span>
+        <span class="chip c">Phlebotomist dispatched for home sample collection</span>
+        <span class="chip c">Report uploaded to patient EMR via admin portal</span>
+        <span class="chip c">Report PDF auto-sent via WhatsApp</span>
+        <span class="chip c">Doctor sees report in patient view immediately</span>
+      </div>
+      <p style="font-size:12px; color:var(--text-faint); margin-top:12px;">Phase 2: Thyrocare and Dr. Lal HL7 API for automated routing and real-time results.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ STACK ═══════════════ -->
+<div class="section" id="stack">
+  <div class="sh">
+    <div class="sh-label">Technology</div>
+    <div class="sh-title">Final Technology Stack</div>
+    <div class="sh-desc">Every choice below is final. Each was selected specifically for Indian home healthcare — data compliance, WhatsApp-first communication, and Phase 2 AI readiness.</div>
+  </div>
+
+  <div class="card">
+    <div class="sr" style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:6px;">
+      <div class="sl" style="color:var(--teal);">LAYER</div>
+      <div style="font-size:10px; color:var(--teal); letter-spacing:1.5px; text-transform:uppercase; font-family:'JetBrains Mono',monospace;">TECHNOLOGY CHOICE</div>
+      <div style="font-size:10px; color:var(--teal); letter-spacing:1.5px; text-transform:uppercase; font-family:'JetBrains Mono',monospace;">WHY THIS CHOICE</div>
+    </div>
+    <div class="sr"><div class="sl">Mobile Apps</div><div class="st">React Native (Expo)<br><span class="badge bt" style="margin-top:4px;">iOS + Android</span></div><div class="sw">Single codebase for all 4 role apps. Offline-capable for nurse app in low-network areas. Native GPS and Bluetooth support for Phase 2.</div></div>
+    <div class="sr"><div class="sl">Web / Admin</div><div class="st">Next.js 14 + TypeScript<br><span class="badge bb" style="margin-top:4px;">TailwindCSS</span></div><div class="sw">Command Center dashboard and admin portal. Fast initial load. TypeScript prevents data type errors in clinical flows.</div></div>
+    <div class="sr"><div class="sl">Backend API</div><div class="st">FastAPI (Python 3.11)<br><span class="badge bt" style="margin-top:4px;">Strict data validation</span></div><div class="sw">Pydantic v2 validates every API request — critical for medical data integrity. Python means Phase 2 AI/ML modules plug in without a language change. Auto-generates API documentation.</div></div>
+    <div class="sr"><div class="sl">Database</div><div class="st">PostgreSQL 15<br><span class="badge bb" style="margin-top:4px;">JSONB + PostGIS</span></div><div class="sw">ACID compliance for booking transactions. Row-level security (nurses see only their assigned patients). JSONB for flexible medical data. PostGIS for geo-spatial nurse dispatch.</div></div>
+    <div class="sr"><div class="sl">Cache / Queue</div><div class="st">Redis 7</div><div class="sw">WhatsApp message queue. Booking double-booking prevention (row locks). Real-time WebSocket pub/sub for Command Center live feed.</div></div>
+    <div class="sr"><div class="sl">Video Calls</div><div class="st">Daily.co SDK<br><span class="badge bt" style="margin-top:4px;">India CDN</span></div><div class="sw">Built-in waiting rooms — patients join and wait without an account. 2-day integration vs competitors. Good India latency. Supports 3-way SmartConsult sessions.</div></div>
+    <div class="sr"><div class="sl">WhatsApp BSP</div><div class="st">WATI<br><span class="badge bt" style="margin-top:4px;">Meta approved</span></div><div class="sw">Clean webhook API, healthcare template library, ops team dashboard for conversation management. Meta verification starts Day 1 (2–5 day process, runs parallel to development).</div></div>
+    <div class="sr"><div class="sl">Payments</div><div class="st">Razorpay</div><div class="sw">UPI, cards, net banking. Standard for India. Webhook-based payment confirmation. 2% per transaction, offset in service pricing.</div></div>
+    <div class="sr"><div class="sl">Cloud Infra</div><div class="st">AWS Mumbai (ap-south-1)<br><span class="badge by" style="margin-top:4px;">India data residency</span></div><div class="sw">DPDP 2023 compliance — all health data stays in India. No Kubernetes in Phase 1 (adds unnecessary complexity). EC2 + RDS scales cleanly to Phase 2 volume.</div></div>
+    <div class="sr"><div class="sl">Storage</div><div class="st">AWS S3 (AES-256)</div><div class="sw">Lab reports, prescriptions, visit photos. Signed URLs for secure delivery. 7-year retention for clinical records (India compliance).</div></div>
+    <div class="sr"><div class="sl">AI — CareClose</div><div class="st">OpenAI GPT-4o API<br><span class="badge bp" style="margin-top:4px;">Phase 1: summaries only</span></div><div class="sw">Plain-language post-visit summaries in English + Telugu. All Telugu output reviewed by clinical translator before delivery. Approx. ₹1,500–3,000/month at pilot volume.</div></div>
+    <div class="sr"><div class="sl">Auth</div><div class="st">JWT + OTP (MSG91)</div><div class="sw">Phone-first OTP for all Indian users. 5 separate role permission scopes. JWT with refresh tokens.</div></div>
+    <div class="sr"><div class="sl">Maps / GPS</div><div class="st">Google Maps Platform</div><div class="sw">Nurse dispatch routing. Live ETA during travel. Geo-fence check-in at patient address (100m Haversine radius).</div></div>
+    <div class="sr"><div class="sl">BGV</div><div class="st">Quinfy / Authbridge</div><div class="sw">Identity, criminal record, nursing council verification for all nurses. BGV status shown in Command Center. Dispatch blocked if BGV not cleared.</div></div>
+    <div class="sr" style="border:none;"><div class="sl">Monitoring</div><div class="st">Sentry + CloudWatch</div><div class="sw">Real-time error alerts on booking/dispatch failures. Ops team notified within 60 seconds of any system issue.</div></div>
+  </div>
+
+  <div class="card" style="margin-top:4px;">
+    <div class="card-title"><div class="icon ib">⬡</div> Infrastructure — Phase 1 (Right-Sized for 0–200 Patients/Month)</div>
+    <div class="g3">
+      <div style="text-align:center; padding:16px; background:var(--surface2); border-radius:8px;">
+        <div style="font-size:11px; color:var(--text-faint); margin-bottom:4px;">BACKEND</div>
+        <div style="font-size:14px; font-weight:600; color:var(--text);">2× EC2 t3.medium</div>
+        <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">+ Application Load Balancer</div>
+      </div>
+      <div style="text-align:center; padding:16px; background:var(--surface2); border-radius:8px;">
+        <div style="font-size:11px; color:var(--text-faint); margin-bottom:4px;">DATABASE</div>
+        <div style="font-size:14px; font-weight:600; color:var(--text);">RDS db.t3.medium</div>
+        <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">PostgreSQL 15, automated backups</div>
+      </div>
+      <div style="text-align:center; padding:16px; background:var(--surface2); border-radius:8px;">
+        <div style="font-size:11px; color:var(--text-faint); margin-bottom:4px;">CACHE</div>
+        <div style="font-size:14px; font-weight:600; color:var(--text);">ElastiCache t3.small</div>
+        <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">Redis 7</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TEAM ═══════════════ -->
+<div class="section" id="team">
+  <div class="sh">
+    <div class="sh-label">Team Structure</div>
+    <div class="sh-title">9-Person Dedicated Team</div>
+    <div class="sh-desc">Each person owns specific modules with clear accountability. This is the minimum viable team for 11 modules, healthcare compliance, and real patient operations in 5 weeks.</div>
+  </div>
+
+  <div class="g2">
+    <div class="tm">
+      <div class="tm-role">Tech Lead / Architect</div>
+      <div class="tm-count">1 person</div>
+      <div class="tm-owns"><strong>Owns:</strong> System architecture, all third-party integrations (WATI, Daily.co, Razorpay, Google Maps), AWS setup, security design, code review of all PRs</div>
+    </div>
+    <div class="tm">
+      <div class="tm-role">Backend Engineer 1</div>
+      <div class="tm-count">1 person</div>
+      <div class="tm-owns"><strong>Owns:</strong> Booking engine, PriceFirst, dispatch engine, visit lifecycle state machine, PostgreSQL schema, geo-spatial logic</div>
+    </div>
+    <div class="tm">
+      <div class="tm-role">Backend Engineer 2</div>
+      <div class="tm-count">1 person</div>
+      <div class="tm-owns"><strong>Owns:</strong> WhatsApp automation pipeline, CareClose AI engine, teleconsult session management, diagnostics workflow, S3 report handling</div>
+    </div>
+    <div class="tm">
+      <div class="tm-role">React Native Dev 1</div>
+      <div class="tm-count">1 person</div>
+      <div class="tm-owns"><strong>Owns:</strong> Patient app (onboarding, booking, visit tracking, reports, payment) + Family app (live GPS, visit history, WhatsApp-linked)</div>
+    </div>
+    <div class="tm">
+      <div class="tm-role">React Native Dev 2</div>
+      <div class="tm-count">1 person</div>
+      <div class="tm-owns"><strong>Owns:</strong> Nurse app (dispatch, GPS, vitals entry, notes, offline mode + sync) + Doctor app (EMR view, teleconsult launch, prescriptions)</div>
+    </div>
+    <div class="tm">
+      <div class="tm-role">Next.js Developer</div>
+      <div class="tm-count">1 person</div>
+      <div class="tm-owns"><strong>Owns:</strong> Command Center (live nurse map, booking queue, escalation alerts, analytics), Admin portal, diagnostic report management</div>
+    </div>
+    <div class="tm">
+      <div class="tm-role">QA Engineer</div>
+      <div class="tm-count">1 person</div>
+      <div class="tm-owns"><strong>Owns:</strong> Functional testing all 11 modules, API contract testing, Telugu language QA across all patient-facing flows, load test (50 concurrent), stability certification</div>
+    </div>
+    <div class="tm">
+      <div class="tm-role">Project Manager</div>
+      <div class="tm-count">1 person</div>
+      <div class="tm-owns"><strong>Owns:</strong> Weekly milestone tracking, Dr. Prasad communication, demo gate scheduling, WATI provisioning coordination, scope boundary enforcement</div>
+    </div>
+    <div class="tm" style="border-color:rgba(181,123,238,0.3);">
+      <div class="tm-role">Telugu Clinical Translator</div>
+      <div class="tm-count" style="background:var(--purple-dim); color:var(--purple);">Part-time</div>
+      <div class="tm-owns"><strong>Owns:</strong> Clinical accuracy validation of all AI-generated Telugu CareClose summaries + WhatsApp templates. Must be a healthcare professional fluent in Telugu — not a generic translation service. Zero unvalidated clinical content reaches patients.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TIMELINE ═══════════════ -->
+<div class="section" id="timeline">
+  <div class="sh">
+    <div class="sh-label">Execution Plan</div>
+    <div class="sh-title">5-Week Sprint Plan</div>
+    <div class="sh-desc">4 build weeks + 1 pilot week. Each week ends with a live demo gate — Dr. Prasad sees working software before the next milestone payment is released.</div>
+  </div>
+
+  <div class="card" style="border-color:rgba(255,77,77,0.25); margin-bottom:24px;">
+    <div class="card-title"><div class="icon ir">▲</div> Pre-Sprint: Days 1–3 — Must Start Immediately</div>
+    <p style="color:var(--text-dim); font-size:13px; margin-bottom:12px;">WATI / Meta WhatsApp approval takes 2–5 business days. If this doesn't start Day 1, Week 3 WhatsApp automation is blocked.</p>
+    <div class="chips">
+      <span class="chip c">WATI / Meta BSP verification — Day 1, no exceptions</span>
+      <span class="chip c">AWS environment (VPC, RDS, S3, IAM roles)</span>
+      <span class="chip">Daily.co account + room architecture</span>
+      <span class="chip">Razorpay account activation + payment flow design</span>
+      <span class="chip">Full database schema finalized + migrations run</span>
+      <span class="chip">GitHub repos + CI/CD pipeline (GitHub Actions → AWS)</span>
+      <span class="chip">Google Maps API keys + billing configured</span>
+    </div>
+  </div>
+
+  <div class="tl">
+    <div class="tl-item">
+      <div class="tw-label">Week 1 · Days 1–7</div>
+      <div class="tw-title">Revenue Engine — Booking + WhatsApp + PriceFirst</div>
+      <div class="chips">
+        <span class="chip c">OTP auth + JWT + RBAC (5 roles)</span>
+        <span class="chip c">Booking APIs (create / slots / cancel / status)</span>
+        <span class="chip c">PriceFirst pricing engine</span>
+        <span class="chip c">WhatsApp automation: booking confirmation + nurse intro card</span>
+        <span class="chip">Patient app: onboarding + full booking flow</span>
+        <span class="chip">Admin portal: login + booking list</span>
+        <span class="chip">Redis queue + WATI webhook handler</span>
+      </div>
+      <div class="gate"><strong>Demo Gate W1:</strong> Patient books nurse visit → exact price shown upfront → WhatsApp confirmation received on real phone → admin sees booking in dashboard. Live on real devices, not simulator.</div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tw-label">Week 2 · Days 8–14</div>
+      <div class="tw-title">Operations Core — Dispatch + Visit Engine + GPS + EMR</div>
+      <div class="chips">
+        <span class="chip c">Nurse dispatch engine (manual-assisted + override)</span>
+        <span class="chip c">Visit lifecycle APIs (start / vitals / notes / complete)</span>
+        <span class="chip c">Background GPS tracking (15s ping during active visit)</span>
+        <span class="chip c">Geo-fence check-in (100m Haversine)</span>
+        <span class="chip c">Family app: live nurse GPS on map screen</span>
+        <span class="chip">Nurse app: dispatch → travel → check-in → vitals → notes → close</span>
+        <span class="chip">Doctor app: patient EMR brief view</span>
+        <span class="chip">Command Center: live nurse map + booking queue</span>
+        <span class="chip">Basic EMR: vitals, notes, prescriptions write</span>
+      </div>
+      <div class="gate"><strong>Demo Gate W2:</strong> Nurse dispatched from Command Center → family sees live GPS on phone → geo-fence check-in → vitals entered → EMR updated automatically.</div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tw-label">Week 3 · Days 15–21</div>
+      <div class="tw-title">Care Layer — Teleconsult + CareClose + SmartConsult + Diagnostics</div>
+      <div class="chips">
+        <span class="chip c">Daily.co teleconsult integration (1-to-1 + 3-way)</span>
+        <span class="chip c">CareClose AI pipeline (GPT-4o, English + Telugu)</span>
+        <span class="chip c">SmartConsult 3-way session (nurse + patient + doctor)</span>
+        <span class="chip c">Diagnostics workflow (order → assign → upload → WhatsApp)</span>
+        <span class="chip c">DPDP 2023 consent flow at onboarding</span>
+        <span class="chip">Full EMR: lab reports, visit history, vitals trending</span>
+        <span class="chip">S3 report upload + signed URL WhatsApp delivery</span>
+        <span class="chip">Telugu clinical translator reviews all summaries</span>
+      </div>
+      <div class="gate"><strong>Demo Gate W3:</strong> Nurse visit closes → CareClose summary in Telugu delivered to family WhatsApp within 60 seconds → lab report uploaded → patient WhatsApp notification with PDF attached.</div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tw-label">Week 4 · Days 22–28</div>
+      <div class="tw-title">Hardening — Command Center + Payments + Security + Testing</div>
+      <div class="chips">
+        <span class="chip c">Command Center: full dashboard (escalation alerts, analytics lite, BGV status)</span>
+        <span class="chip c">Razorpay payment integration (UPI + cards)</span>
+        <span class="chip c">Security audit (JWT, row-level security, signed URLs, audit logs)</span>
+        <span class="chip c">Load test: 50 concurrent users</span>
+        <span class="chip c">Telugu language QA — all patient-facing flows</span>
+        <span class="chip">Sentry + CloudWatch monitoring live</span>
+        <span class="chip">End-to-end regression testing all 11 modules</span>
+        <span class="chip">Bug fixes from Weeks 1–3</span>
+      </div>
+      <div class="gate"><strong>Demo Gate W4:</strong> Full system demo — 5 simultaneous bookings, 3 nurses on live command center map, payment collected, CareClose delivered in Telugu, escalation alert triggered and resolved.</div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tw-label">Week 5 · Days 29–35</div>
+      <div class="tw-title">Pilot — First 10 Real Patients</div>
+      <div class="chips">
+        <span class="chip c">Real patient onboarding (10 patients)</span>
+        <span class="chip c">Nurse training session (2 hours)</span>
+        <span class="chip c">Ops team Command Center training</span>
+        <span class="chip">24-hour hypercare monitoring (dev team on standby)</span>
+        <span class="chip">Critical production fixes (same-day response)</span>
+        <span class="chip">Family NPS survey after first visit</span>
+      </div>
+      <div class="gate"><strong>Pilot Gate:</strong> 10 real patients served end-to-end — booking, visit, CareClose, payment — without manual intervention from the development team.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MVP SCOPE ═══════════════ -->
+<div class="section" id="scope">
+  <div class="sh">
+    <div class="sh-label">Scope Boundary</div>
+    <div class="sh-title">Phase 1 MVP vs Phase 2 Production</div>
+    <div class="sh-desc">Transparency on what is built fully, what is simplified for Phase 1, and what is Phase 2. This is how a mature development team operates — showing what's excluded builds more trust than promising everything.</div>
+  </div>
+
+  <div class="g3" style="margin-bottom:20px;">
+    <div style="background:var(--teal-dim); border:1px solid rgba(0,201,167,0.2); border-radius:10px; padding:20px;">
+      <div style="font-size:12px; color:var(--teal); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;">TIER 1 — FULLY BUILT</div>
+      <div style="font-size:13px; color:var(--text-dim);">All 11 modules at production quality. Real patient operations. Demo-ready at each milestone gate.</div>
+    </div>
+    <div style="background:var(--yellow-dim); border:1px solid rgba(245,197,66,0.2); border-radius:10px; padding:20px;">
+      <div style="font-size:12px; color:var(--yellow); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;">TIER 2 — SIMPLIFIED FOR P1</div>
+      <div style="font-size:13px; color:var(--text-dim);">Manual-assisted workflows. Template WhatsApp. Basic EMR. SmartConsult video-only. Manual lab assignment.</div>
+    </div>
+    <div style="background:var(--blue-dim); border:1px solid rgba(77,166,255,0.2); border-radius:10px; padding:20px;">
+      <div style="font-size:12px; color:var(--blue); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;">TIER 3 — PHASE 2 ROADMAP</div>
+      <div style="font-size:13px; color:var(--text-dim);">AI routing. ABDM certification. Insurance billing. Bluetooth devices. Lab API auto-routing. ICU workflows.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon ib">≡</div> Module-by-Module Phase Boundary</div>
+    <div class="tw">
+      <table>
+        <tr><th>Module</th><th style="color:var(--yellow);">Phase 1 (What We Build)</th><th style="color:var(--blue);">Phase 2 (What We Add)</th></tr>
+        <tr><td><strong>Dispatch</strong></td><td>Manual coordinator assigns from sorted list by distance and availability</td><td>ML auto-routing that learns from historical assignment quality</td></tr>
+        <tr><td><strong>EMR</strong></td><td>JSONB-based: vitals, notes, prescriptions, uploaded reports</td><td>Full FHIR-R4 schema. ABDM certified. ABHA ID linkage.</td></tr>
+        <tr><td><strong>Teleconsult</strong></td><td>Daily.co link-based, 1-to-1 and 3-way, no recording</td><td>Recording (with consent), AI transcription, integrated prescription auto-fill</td></tr>
+        <tr><td><strong>WhatsApp</strong></td><td>Template-based (15 pre-approved templates, EN + Telugu)</td><td>Conversational AI with NLP intent understanding</td></tr>
+        <tr><td><strong>Diagnostics</strong></td><td>Manual partner assignment, PDF upload via admin portal</td><td>Thyrocare + Dr. Lal HL7 API, auto-routing, real-time results</td></tr>
+        <tr><td><strong>CareClose AI</strong></td><td>GPT-4o summaries, human-reviewed Telugu</td><td>AI Lite: symptom checker, risk scoring, predictive alerts</td></tr>
+        <tr><td><strong>SmartConsult</strong></td><td>3-way video + manual vitals entry by nurse</td><td>Bluetooth stethoscope (Eko CORE) live audio streaming</td></tr>
+        <tr><td><strong>Compliance</strong></td><td>DPDP 2023 consent flow, Telemedicine 2020, audit logs, encryption</td><td>Full ABDM certification, insurance regulatory compliance</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MILESTONES & COST ═══════════════ -->
+<div class="section" id="milestones">
+  <div class="sh">
+    <div class="sh-label">Financial Structure</div>
+    <div class="sh-title">Milestone-Based Cost Breakdown</div>
+    <div class="sh-desc">Payment is released only when you have seen working software and formally signed off on the demo gate. No calendar-based payments. No advance payment for undelivered work.</div>
+  </div>
+
+  <div class="mc">
+    <div class="mn">MILESTONE 1 · WEEK 1 · DAYS 1–7</div>
+    <div class="mc-row">
+      <div>
+        <div class="mt-title">Auth + Booking + WhatsApp + PriceFirst</div>
+        <div class="chips" style="margin-bottom:12px;">
+          <span class="badge bb">Foundation Layer</span>
+          <span class="badge bg">OTP Auth · Booking APIs · WhatsApp Templates · PriceFirst Engine · Patient App Onboarding</span>
+        </div>
+        <div class="gate"><strong>Demo Gate:</strong> Patient books via app → price shown upfront → WhatsApp confirmation on real phone → booking visible in admin dashboard</div>
+      </div>
+      <div class="mc-cost">₹2,50,000</div>
+    </div>
+  </div>
+
+  <div class="mc">
+    <div class="mn">MILESTONE 2 · WEEK 2 · DAYS 8–14</div>
+    <div class="mc-row">
+      <div>
+        <div class="mt-title">Dispatch + Visit Engine + Nurse App + GPS + Basic EMR</div>
+        <div class="chips" style="margin-bottom:12px;">
+          <span class="badge bb">Operations Layer</span>
+          <span class="badge bg">Dispatch Engine · Visit Lifecycle · Nurse Mobile App · Live GPS · Geo-fence · EMR Write · Command Center Map</span>
+        </div>
+        <div class="gate"><strong>Demo Gate:</strong> Nurse dispatched → family sees live GPS → geo-fence check-in → vitals entered → EMR auto-updated</div>
+      </div>
+      <div class="mc-cost">₹3,00,000</div>
+    </div>
+  </div>
+
+  <div class="mc">
+    <div class="mn">MILESTONE 3 · WEEK 3 · DAYS 15–21</div>
+    <div class="mc-row">
+      <div>
+        <div class="mt-title">Teleconsult + CareClose + SmartConsult + Diagnostics + DPDP Consent</div>
+        <div class="chips" style="margin-bottom:12px;">
+          <span class="badge bb">Care Layer</span>
+          <span class="badge bg">Daily.co Integration · GPT-4o CareClose · Telugu Summaries · SmartConsult 3-Way · Diagnostics Workflow · DPDP Flow</span>
+        </div>
+        <div class="gate"><strong>Demo Gate:</strong> Visit closes → CareClose in Telugu on family WhatsApp within 60 seconds → lab report uploaded + patient WhatsApp notification</div>
+      </div>
+      <div class="mc-cost">₹3,50,000</div>
+    </div>
+  </div>
+
+  <div class="mc">
+    <div class="mn">MILESTONE 4 · WEEK 4 · DAYS 22–28</div>
+    <div class="mc-row">
+      <div>
+        <div class="mt-title">Command Center + Payments + Security Audit + Load Test + Telugu QA</div>
+        <div class="chips" style="margin-bottom:12px;">
+          <span class="badge bb">Hardening Layer</span>
+          <span class="badge bg">Full Dashboard · Razorpay · Security Audit · 50-User Load Test · Telugu QA · Monitoring Live</span>
+        </div>
+        <div class="gate"><strong>Demo Gate:</strong> 5 parallel bookings on live command center, payment collected, CareClose delivered in Telugu, escalation alert triggered and resolved</div>
+      </div>
+      <div class="mc-cost">₹3,50,000</div>
+    </div>
+  </div>
+
+  <div class="mc">
+    <div class="mn">MILESTONE 5 · WEEK 5 · DAYS 29–35</div>
+    <div class="mc-row">
+      <div>
+        <div class="mt-title">Pilot Support — First 10 Real Patients</div>
+        <div class="chips" style="margin-bottom:12px;">
+          <span class="badge bb">Go-Live</span>
+          <span class="badge bg">Patient Onboarding · Nurse Training · Ops Training · Hypercare Monitoring · Critical Fixes</span>
+        </div>
+        <div class="gate"><strong>Pilot Gate:</strong> 10 real patients served end-to-end without development team manual intervention</div>
+      </div>
+      <div class="mc-cost">₹1,50,000</div>
+    </div>
+  </div>
+
+  <div class="ct">
+    <div class="ct-label">TOTAL DEVELOPMENT COST · MILESTONE-LOCKED · 5 TRANCHES</div>
+    <div class="ct-amount">₹14,00,000</div>
+    <div class="ct-note">Released in 5 tranches tied to demo gate approval. No payment for work not yet demonstrated to Dr. Prasad.</div>
+  </div>
+
+  <div class="div"></div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><div class="icon ib">≡</div> One-Time Setup Costs</div>
+      <div class="tw">
+        <table>
+          <tr><th>Item</th><th>Cost</th></tr>
+          <tr><td>WATI setup + English + Telugu WhatsApp template approval</td><td style="color:var(--yellow);">₹15,000–25,000</td></tr>
+          <tr><td>Daily.co account + initial credit buffer</td><td style="color:var(--yellow);">₹5,000</td></tr>
+          <tr><td>Domain + SSL + AWS SES email</td><td style="color:var(--yellow);">₹2,000/year</td></tr>
+          <tr><td>BGV for first 15 nurses (Quinfy/Authbridge)</td><td style="color:var(--yellow);">₹10,000–12,000</td></tr>
+          <tr><td>Agora/Daily.co advanced features buffer</td><td style="color:var(--yellow);">₹3,000</td></tr>
+          <tr><td><strong>Total One-Time</strong></td><td style="color:var(--teal);"><strong>₹35,000–47,000</strong></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon ib">≡</div> Monthly Operational Costs (0–200 Patients)</div>
+      <div class="tw">
+        <table>
+          <tr><th>Service</th><th>Cost/Month</th></tr>
+          <tr><td>AWS (EC2 × 2, RDS, S3, CloudFront)</td><td style="color:var(--yellow);">₹12,000–18,000</td></tr>
+          <tr><td>WATI WhatsApp conversations</td><td style="color:var(--yellow);">₹4,000–8,000</td></tr>
+          <tr><td>Daily.co teleconsult minutes</td><td style="color:var(--yellow);">₹2,000–5,000</td></tr>
+          <tr><td>OpenAI GPT-4o (CareClose summaries)</td><td style="color:var(--yellow);">₹1,500–3,000</td></tr>
+          <tr><td>Google Maps Platform</td><td style="color:var(--yellow);">₹1,000–2,500</td></tr>
+          <tr><td>MSG91 OTP auth</td><td style="color:var(--yellow);">₹800–1,500</td></tr>
+          <tr><td><strong>Total Monthly</strong></td><td style="color:var(--teal);"><strong>₹21,000–38,000</strong></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px;">
+    <div class="card-title"><div class="icon it">◎</div> Total Phase 1 Investment Summary</div>
+    <div class="tw">
+      <table>
+        <tr><th>Category</th><th>Amount</th></tr>
+        <tr><td><strong>Development (5 milestone tranches)</strong></td><td style="color:var(--teal); font-size:16px; font-weight:700;">₹14,00,000</td></tr>
+        <tr><td>One-time setup costs</td><td style="color:var(--yellow);">₹35,000 – ₹47,000</td></tr>
+        <tr><td>Monthly operations × 3 months (post-launch)</td><td style="color:var(--yellow);">₹63,000 – ₹1,14,000</td></tr>
+        <tr><td><strong>Total Phase 1 (dev + setup + 3 months ops)</strong></td><td style="color:var(--teal); font-size:16px; font-weight:700;">₹14,98,000 – ₹15,61,000</td></tr>
+      </table>
+    </div>
+    <p style="font-size:12px; color:var(--text-faint); margin-top:12px;">Razorpay transaction fee (2% per booking) is typically structured into service pricing and does not represent a net additional cost.</p>
+  </div>
+</div>
+
+<!-- ═══════════════ COMPLIANCE ═══════════════ -->
+<div class="section" id="compliance">
+  <div class="sh">
+    <div class="sh-label">Regulatory Framework</div>
+    <div class="sh-title">Compliance & Data Security</div>
+    <div class="sh-desc">This is what separates a healthcare platform from a generic app. Every compliance item below is built into Phase 1, not deferred to Phase 2.</div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="comp-item">
+        <div class="comp-title">Telemedicine Practice Guidelines 2020</div>
+        <div class="comp-desc">Patient consent before every teleconsult. Doctor identity verified via admin (OTP + credential check). Prescription rules enforced in EMR (ICD-10 codes, drug scheduling). Consultation records retained as required.</div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-title">DPDP Act 2023 — Digital Personal Data Protection</div>
+        <div class="comp-desc">Explicit consent screen at patient onboarding (what data, why, how long, who sees). Consent withdrawal mechanism in patient profile. Data rights page (download + delete). Consent timestamp in immutable audit log.</div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-title">ABDM Readiness (Certification in Phase 2)</div>
+        <div class="comp-desc">EMR schema is FHIR-R4 compatible from Day 1. ABHA linkage hooks built in. No schema migration needed for Phase 2 ABDM certification. ABDM Connect via EHR.Network for fast-track certification.</div>
+      </div>
+    </div>
+    <div>
+      <div class="comp-item">
+        <div class="comp-title">Data Security — Technical Controls</div>
+        <div class="comp-desc">All PHI encrypted at rest (AES-256) and in transit (TLS 1.3). India data residency: all health data on AWS Mumbai — DPDP 2023 compliant. Row-level PostgreSQL security — nurses cannot access unassigned patients.</div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-title">Audit Trail — Immutable Logs</div>
+        <div class="comp-desc">Every read/write action logged with user ID, timestamp, IP address, and action type. Logs are immutable and stored for 7 years (India clinical data retention requirement). Full traceability for any clinical or legal review.</div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-title">BGV — Nurse Background Verification</div>
+        <div class="comp-desc">All nurses verified via Quinfy/Authbridge: identity, criminal record, nursing council registration. BGV status visible in Command Center. Dispatch system blocks nurse assignment until BGV is cleared.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px;">
+    <div class="card-title"><div class="icon iy">⚠</div> Risk Register — Top 5 Risks with Mitigation</div>
+    <div class="tw">
+      <table>
+        <tr><th>Risk</th><th>Level</th><th>Mitigation</th></tr>
+        <tr><td><strong>WhatsApp Meta approval delayed</strong> — regional language templates take 5–7 days</td><td><span class="badge br">High</span></td><td style="color:var(--text-dim); font-size:13px;">Start Day 1. English templates first (2 days), Telugu parallel (5 days). SMS fallback if delayed past Week 2.</td></tr>
+        <tr><td><strong>GPS accuracy in apartments</strong> — indoor GPS unreliable in high-rises</td><td><span class="badge by">Medium</span></td><td style="color:var(--text-dim); font-size:13px;">200m geo-fence for apartment buildings. Manual tap check-in as backup. Nurse confirms arrival via button.</td></tr>
+        <tr><td><strong>CareClose Telugu accuracy</strong> — GPT-4o may mistranslate clinical terms</td><td><span class="badge br">High (patient safety)</span></td><td style="color:var(--text-dim); font-size:13px;">Clinical translator reviews every Telugu output before WhatsApp delivery during pilot. Zero unreviewed content.</td></tr>
+        <tr><td><strong>Scope expansion mid-sprint</strong> — additional features requested during build</td><td><span class="badge by">Medium</span></td><td style="color:var(--text-dim); font-size:13px;">PM holds scope gate. All new requests logged and queued for Phase 2 with formal change order.</td></tr>
+        <tr><td><strong>Doctor availability for SmartConsult</strong> — 3-way session requires pre-coordination</td><td><span class="badge by">Medium</span></td><td style="color:var(--text-dim); font-size:13px;">SmartConsult slots are pre-booked with doctor, not on-demand. 15-min grace window before auto-reschedule.</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ OUR PROCESS ═══════════════ -->
+<div class="section" id="process">
+  <div class="sh">
+    <div class="sh-label">Why MGCV Tech</div>
+    <div class="sh-title">How We Built This Plan</div>
+    <div class="sh-desc">Before writing a single line of code, we invested in deep research, competitor analysis, and user journey design. This plan is grounded in evidence — not assumptions.</div>
+  </div>
+
+  <div class="principle">
+    <div class="pq">"We are a startup that builds like a product company — research first, architecture second, execution third. Every decision in this proposal is backed by competitor data, user psychology analysis, and validated platform patterns from Apollo, Portea, PharmEasy, Tata 1mg, Practo, and mfine."</div>
+    <div class="pa">// MGCV TECH PVT LTD · OUR APPROACH</div>
+  </div>
+
+  <div class="g3" style="margin-bottom:20px;">
+    <div class="proc">
+      <div class="proc-num">01</div>
+      <div class="proc-title">Competitor Deep Analysis</div>
+      <div class="proc-desc">We analysed how India's 6 largest health platforms started, validated, and scaled — Apollo (25M users), Portea (3.5M visits), PharmEasy (35% market share), Tata 1mg ($1.25B valuation), Practo ($200M raised), mfine ($118M raised). We identified exactly where each one stopped and where Ayushzen starts.</div>
+    </div>
+    <div class="proc">
+      <div class="proc-num">02</div>
+      <div class="proc-title">User Journey Mapping</div>
+      <div class="proc-desc">We mapped the real emotional journey of 6 Indian home healthcare user archetypes — from the first moment of health anxiety ("something feels off") through to the moment of care and recovery. Every module in Phase 1 is designed around a real pain point in that journey, not a feature checklist.</div>
+    </div>
+    <div class="proc">
+      <div class="proc-num">03</div>
+      <div class="proc-title">Gap Matrix Validation</div>
+      <div class="proc-desc">We ran a 7-feature gap analysis against Apollo 24/7, Portea, and Practo. Result: 4 of the 7 core Ayushzen features (CaregiverPulse, HandoffPassport, NightWatch, PriceFirst engine) have zero competition in the Indian market. Ayushzen can own these categories before a competitor names them.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon it">→</div> What This Means for Dr. Prasad</div>
+    <div class="tw">
+      <table>
+        <tr><th>Commitment</th><th>How We Deliver It</th></tr>
+        <tr><td><strong>Real patient operations from Day 1</strong></td><td>Week 5 pilot: 10 real patients on the system before we declare Phase 1 live</td></tr>
+        <tr><td><strong>You pay only for working software</strong></td><td>5 milestone tranches tied to live demos you can attend and test yourself</td></tr>
+        <tr><td><strong>No scope dilution</strong></td><td>All 11 modules you named are in the plan. Anything new goes through change order.</td></tr>
+        <tr><td><strong>Multilingual from Day 1</strong></td><td>Telugu in every patient-facing WhatsApp message, CareClose summary, and app screen. Validated by a clinical translator, not a generic service.</td></tr>
+        <tr><td><strong>Production quality, not prototype</strong></td><td>Security audit, 50-concurrent-user load test, and full regression testing before any patient sees the system</td></tr>
+        <tr><td><strong>You own everything</strong></td><td>100% source code, documentation, API contracts, database schema handed over at go-live. No vendor lock-in.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px; background: linear-gradient(135deg, rgba(0,201,167,0.06), rgba(0,201,167,0.02)); border-color:rgba(0,201,167,0.2);">
+    <div class="card-title"><div class="icon it">▶</div> Next Steps to Begin Immediately</div>
+    <div class="tw">
+      <table>
+        <tr><th>#</th><th>Action Required from Dr. Prasad</th><th>Why Urgent</th></tr>
+        <tr><td><span class="badge bt">1</span></td><td><strong>Confirm 11-module scope</strong> as defined in this document</td><td>Locks scope, prevents mid-sprint changes</td></tr>
+        <tr><td><span class="badge bt">2</span></td><td><strong>Release Milestone 1 payment (₹2,50,000)</strong> to initiate pre-sprint</td><td>AWS setup, WATI provisioning, DB schema start Day 1</td></tr>
+        <tr><td><span class="badge bt">3</span></td><td><strong>Share business phone number</strong> for WhatsApp Business API / Meta verification</td><td>Meta approval takes 2–5 days — must start immediately</td></tr>
+        <tr><td><span class="badge bt">4</span></td><td><strong>Share list of 5+ initial nurses</strong> for BGV onboarding + app training</td><td>BGV takes 3–5 days. Nurses needed before Pilot Week.</td></tr>
+        <tr><td><span class="badge bt">5</span></td><td><strong>Confirm partner lab(s)</strong> for diagnostics lite (Thyrocare, Dr. Lal, or local)</td><td>Needed for Milestone 3 diagnostics workflow</td></tr>
+        <tr><td><span class="badge bt">6</span></td><td><strong>Schedule weekly 30-min demo slots</strong> at end of Weeks 1, 2, 3, 4</td><td>Milestone payment releases require your formal sign-off</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<footer>
+  <div>
+    <div class="footer-brand">MGCV TECH PVT LTD</div>
+    <div class="footer-contact" style="margin-top:4px;">www.mg3verse.com &nbsp;·&nbsp; nithish@mg3verse.com &nbsp;·&nbsp; dnnithis@gmail.com &nbsp;·&nbsp; +91 83094 74026</div>
+  </div>
+  <div class="footer-contact">Ayushzen Phase 1 Proposal · May 2026 · Confidential · Prepared for Dr. Prasad</div>
+</footer>
+
+<script>
+function show(id, tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

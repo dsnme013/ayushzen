@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AYUSHZEN – Phase 1 Architecture & Execution Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #060d14;
+    --surface: #0b1622;
+    --surface2: #0f1f30;
+    --border: #1a2f45;
+    --border2: #1f3a55;
+    --teal: #00c4a7;
+    --teal2: #00e5c4;
+    --blue: #1e6fff;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --green: #22c55e;
+    --purple: #a855f7;
+    --text: #e2eaf2;
+    --text2: #7a98b5;
+    --text3: #4d6a82;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 72px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 30%, rgba(0,196,167,.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 20% 70%, rgba(30,111,255,.08) 0%, transparent 55%);
+    pointer-events: none;
+  }
+
+  .cover-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,196,167,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,196,167,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  .cover-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cover-tag::before { content: ''; width: 24px; height: 1px; background: var(--teal); display: block; }
+
+  .cover h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 7vw, 88px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -.02em;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .cover h1 span { color: var(--teal); }
+
+  .cover-sub {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(20px, 2.5vw, 28px);
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 40px;
+    letter-spacing: .02em;
+  }
+
+  .cover-meta {
+    display: flex; flex-wrap: wrap; gap: 32px;
+    margin-bottom: 60px;
+  }
+
+  .meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: .12em; text-transform: uppercase; }
+  .meta-value { font-size: 14px; font-weight: 500; color: var(--text); }
+
+  .cover-modules {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+
+  .mod-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    background: rgba(0,196,167,.08);
+    border: 1px solid rgba(0,196,167,.2);
+    color: var(--teal2);
+    letter-spacing: .05em;
+    cursor: default;
+    transition: background .2s;
+  }
+  .mod-pill:hover { background: rgba(0,196,167,.14); }
+
+  .cover-badge {
+    position: absolute; top: 32px; right: 72px;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text3); letter-spacing: .1em;
+    text-align: right; line-height: 1.8;
+  }
+
+  /* ── NAV ── */
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(6,13,20,.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 72px;
+    display: flex; gap: 4px; overflow-x: auto;
+  }
+
+  .sticky-nav a {
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: var(--text3);
+    text-decoration: none;
+    padding: 14px 10px;
+    white-space: nowrap;
+    letter-spacing: .06em;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  .sticky-nav a:hover { color: var(--teal); border-bottom-color: var(--teal); }
+
+  /* ── SECTION ── */
+  section {
+    padding: 80px 72px;
+    border-bottom: 1px solid var(--border);
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text3); letter-spacing: .15em;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 34px; font-weight: 700;
+    color: #fff; letter-spacing: -.01em; margin-bottom: 8px;
+  }
+
+  .section-desc {
+    color: var(--text2); font-size: 15px; max-width: 640px;
+    margin-bottom: 48px; font-weight: 300;
+  }
+
+  /* ── CARDS ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .card-grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; }
+  .card-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    transition: border-color .25s, background .25s;
+    position: relative; overflow: hidden;
+  }
+  .card:hover { border-color: var(--border2); background: var(--surface2); }
+
+  .card-accent-teal::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--teal); border-radius: 2px; }
+  .card-accent-blue::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--blue); border-radius: 2px; }
+  .card-accent-amber::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--amber); border-radius: 2px; }
+  .card-accent-purple::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--purple); border-radius: 2px; }
+  .card-accent-green::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--green); border-radius: 2px; }
+  .card-accent-red::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--red); border-radius: 2px; }
+
+  .card-num {
+    font-family: var(--mono); font-size: 11px; color: var(--text3);
+    margin-bottom: 8px; letter-spacing: .08em;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700;
+    color: #fff; margin-bottom: 8px;
+  }
+
+  .card-desc { color: var(--text2); font-size: 13.5px; line-height: 1.65; font-weight: 300; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+
+  .tag {
+    font-family: var(--mono); font-size: 10px; padding: 3px 9px;
+    border-radius: 3px; letter-spacing: .05em;
+  }
+  .tag-teal { background: rgba(0,196,167,.1); color: var(--teal2); border: 1px solid rgba(0,196,167,.2); }
+  .tag-blue { background: rgba(30,111,255,.1); color: #6fa3ff; border: 1px solid rgba(30,111,255,.2); }
+  .tag-amber { background: rgba(245,158,11,.1); color: #fbbf24; border: 1px solid rgba(245,158,11,.2); }
+  .tag-purple { background: rgba(168,85,247,.1); color: #c084fc; border: 1px solid rgba(168,85,247,.2); }
+  .tag-green { background: rgba(34,197,94,.1); color: #4ade80; border: 1px solid rgba(34,197,94,.2); }
+  .tag-red { background: rgba(239,68,68,.1); color: #f87171; border: 1px solid rgba(239,68,68,.2); }
+  .tag-gray { background: rgba(255,255,255,.05); color: var(--text2); border: 1px solid var(--border); }
+
+  /* ── ARCH STACK ── */
+  .arch-layer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 28px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start; gap: 20px;
+  }
+
+  .arch-layer-label {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text3); letter-spacing: .12em;
+    text-transform: uppercase; min-width: 100px; padding-top: 2px;
+  }
+
+  .arch-layer-items { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+
+  .tech-chip {
+    font-family: var(--mono); font-size: 11.5px;
+    padding: 6px 14px; border-radius: 6px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tech-chip .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; }
+
+  .week-block {
+    display: grid; grid-template-columns: 140px 1fr;
+    gap: 32px; margin-bottom: 48px; position: relative;
+  }
+
+  .week-block::before {
+    content: ''; position: absolute;
+    left: 56px; top: 36px; bottom: -48px;
+    width: 1px; background: var(--border);
+  }
+  .week-block:last-child::before { display: none; }
+
+  .week-label {
+    text-align: right; padding-top: 8px; position: relative;
+  }
+
+  .week-label .wnum {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    color: var(--teal); margin-bottom: 2px;
+  }
+
+  .week-label .wdate {
+    font-family: var(--mono); font-size: 10px; color: var(--text3);
+    letter-spacing: .08em;
+  }
+
+  .week-dot {
+    position: absolute; right: -21px; top: 10px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--teal); border: 2px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--teal);
+  }
+
+  .week-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+
+  .week-content h3 {
+    font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700;
+    color: #fff; margin-bottom: 6px;
+  }
+
+  .week-content .week-subtitle {
+    font-size: 13px; color: var(--text2); margin-bottom: 18px; font-weight: 300;
+  }
+
+  .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .task-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13.5px; color: var(--text2);
+  }
+
+  .task-item::before {
+    content: '→'; color: var(--teal); font-family: var(--mono);
+    font-size: 11px; margin-top: 3px; flex-shrink: 0;
+  }
+
+  .deliverable-box {
+    margin-top: 20px; padding: 14px 18px;
+    background: rgba(0,196,167,.05);
+    border: 1px solid rgba(0,196,167,.15);
+    border-radius: 8px;
+  }
+
+  .deliverable-box .del-label {
+    font-family: var(--mono); font-size: 10px; color: var(--teal);
+    letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px;
+  }
+
+  .deliverable-box ul {
+    list-style: none; display: flex; flex-wrap: wrap; gap: 6px;
+  }
+
+  .deliverable-box ul li {
+    font-family: var(--mono); font-size: 11px; color: var(--text);
+    background: rgba(0,196,167,.08); border: 1px solid rgba(0,196,167,.15);
+    padding: 3px 10px; border-radius: 4px;
+  }
+
+  /* ── TEAM ── */
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .team-avatar {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800;
+  }
+
+  .team-role { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: .12em; text-transform: uppercase; }
+  .team-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: #fff; }
+  .team-desc { font-size: 13px; color: var(--text2); font-weight: 300; line-height: 1.6; }
+
+  .team-modules { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+
+  /* ── MILESTONE TABLE ── */
+  .milestone-table { width: 100%; border-collapse: collapse; }
+
+  .milestone-table th {
+    font-family: var(--mono); font-size: 10px; color: var(--text3);
+    letter-spacing: .1em; text-transform: uppercase;
+    text-align: left; padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .milestone-table td {
+    padding: 16px 20px; vertical-align: top;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px; color: var(--text2);
+  }
+
+  .milestone-table tr:hover td { background: rgba(255,255,255,.02); }
+
+  .milestone-table td:first-child {
+    font-family: var(--mono); font-size: 12px; color: var(--teal);
+    font-weight: 500;
+  }
+
+  .milestone-table td strong {
+    color: var(--text); font-weight: 500;
+  }
+
+  .pct-bar {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .pct-track {
+    flex: 1; height: 4px; background: var(--border);
+    border-radius: 2px; overflow: hidden;
+  }
+
+  .pct-fill { height: 100%; border-radius: 2px; background: var(--teal); }
+
+  .pct-num { font-family: var(--mono); font-size: 12px; color: var(--teal); min-width: 32px; }
+
+  /* ── MODULE DETAIL ── */
+  .module-detail {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .module-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 28px;
+    cursor: pointer;
+    transition: background .2s;
+    border-bottom: 1px solid transparent;
+  }
+
+  .module-header:hover { background: rgba(255,255,255,.02); }
+
+  .module-header.open { border-bottom-color: var(--border); }
+
+  .module-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .module-header-text { flex: 1; }
+  .module-header-text h4 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: #fff; }
+  .module-header-text p { font-size: 12px; color: var(--text2); font-weight: 300; }
+
+  .module-status {
+    font-family: var(--mono); font-size: 10px; padding: 4px 10px;
+    border-radius: 4px; letter-spacing: .06em;
+  }
+
+  .module-chevron {
+    font-size: 12px; color: var(--text3);
+    transition: transform .25s;
+  }
+  .module-header.open .module-chevron { transform: rotate(180deg); }
+
+  .module-body { padding: 24px 28px; display: none; }
+  .module-body.open { display: block; }
+
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+  .feature-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 13px; color: var(--text2); line-height: 1.5;
+  }
+  .feature-item::before { content: '◆'; font-size: 7px; color: var(--teal); margin-top: 5px; flex-shrink: 0; }
+
+  .api-chip {
+    font-family: var(--mono); font-size: 11px;
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(30,111,255,.08); color: #6fa3ff;
+    border: 1px solid rgba(30,111,255,.2);
+  }
+
+  /* ── RISK TABLE ── */
+  .risk-item {
+    display: grid; grid-template-columns: 40px 1fr auto auto;
+    align-items: start; gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .risk-item:last-child { border-bottom: none; }
+
+  .risk-num { font-family: var(--mono); font-size: 12px; color: var(--text3); }
+  .risk-title { font-size: 14px; color: var(--text); font-weight: 500; margin-bottom: 4px; }
+  .risk-desc { font-size: 13px; color: var(--text2); font-weight: 300; }
+  .risk-impact { font-family: var(--mono); font-size: 11px; padding: 3px 10px; border-radius: 4px; white-space: nowrap; }
+
+  /* ── INFRA TABLE ── */
+  .infra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .infra-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+  }
+
+  .infra-block h4 {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    color: #fff; margin-bottom: 14px;
+  }
+
+  .infra-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .infra-row:last-child { border-bottom: none; }
+  .infra-key { color: var(--text2); font-weight: 300; }
+  .infra-val { color: var(--text); font-family: var(--mono); font-size: 11.5px; text-align: right; }
+
+  /* ── COST ── */
+  .cost-header {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+    background: var(--border); border-radius: 10px 10px 0 0; overflow: hidden;
+  }
+
+  .cost-header-cell {
+    background: var(--surface2);
+    padding: 14px 16px;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text3); letter-spacing: .1em; text-transform: uppercase;
+  }
+
+  .cost-rows { border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; overflow: hidden; }
+
+  .cost-row {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .cost-row:last-child { border-bottom: none; }
+  .cost-row:hover .cost-cell { background: rgba(255,255,255,.015); }
+
+  .cost-cell {
+    padding: 16px; font-size: 13.5px; color: var(--text2);
+    border-right: 1px solid var(--border);
+  }
+  .cost-cell:last-child { border-right: none; }
+  .cost-cell.bold { color: var(--text); font-weight: 500; }
+  .cost-cell.accent { color: var(--teal); font-family: var(--mono); font-weight: 500; }
+  .cost-cell.total { color: var(--amber); font-family: var(--mono); font-weight: 600; }
+
+  .total-row .cost-cell { background: rgba(0,196,167,.06); font-weight: 600; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 48px 72px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+  }
+
+  footer .brand {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: #fff;
+  }
+  footer .brand span { color: var(--teal); }
+
+  footer .meta { font-family: var(--mono); font-size: 11px; color: var(--text3); text-align: right; line-height: 1.8; }
+
+  /* ── UTILITIES ── */
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+  .spacer-sm { height: 16px; }
+  .spacer { height: 32px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px; padding: 5px 12px;
+    border-radius: 100px;
+  }
+  .badge-teal { background: rgba(0,196,167,.1); color: var(--teal2); border: 1px solid rgba(0,196,167,.25); }
+  .badge-amber { background: rgba(245,158,11,.1); color: #fbbf24; border: 1px solid rgba(245,158,11,.25); }
+  .badge-red { background: rgba(239,68,68,.1); color: #f87171; border: 1px solid rgba(239,68,68,.25); }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+  .highlight-box {
+    padding: 24px 28px;
+    background: rgba(0,196,167,.05);
+    border: 1px solid rgba(0,196,167,.2);
+    border-radius: 10px;
+    margin-top: 16px;
+  }
+
+  .highlight-box p { font-size: 14px; color: var(--text2); line-height: 1.75; }
+  .highlight-box p strong { color: var(--teal); font-weight: 600; }
+
+  .note-box {
+    padding: 18px 22px;
+    background: rgba(245,158,11,.05);
+    border: 1px solid rgba(245,158,11,.2);
+    border-radius: 8px;
+    font-size: 13px; color: var(--text2); line-height: 1.65;
+  }
+
+  .note-box strong { color: var(--amber); }
+
+  @media (max-width: 900px) {
+    .cover, section, footer { padding: 48px 28px; }
+    .sticky-nav { padding: 0 28px; }
+    .card-grid-3, .three-col, .two-col { grid-template-columns: 1fr; }
+    .week-block { grid-template-columns: 1fr; }
+    .week-block::before { display: none; }
+    .week-label { text-align: left; }
+    .week-dot { display: none; }
+    .infra-grid { grid-template-columns: 1fr; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .cost-header, .cost-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-grid"></div>
+  <div class="cover-badge">
+    MGCV Tech Pvt. Ltd.<br>
+    Confidential Proposal<br>
+    April 2025
+  </div>
+  <div class="cover-tag">Phase 1 Architecture & Execution Plan</div>
+  <h1>AYUSH<span>ZEN</span></h1>
+  <div class="cover-sub">Home Healthcare Platform — Production-Ready Build</div>
+  <div class="cover-meta">
+    <div class="meta-item">
+      <span class="meta-label">Timeline</span>
+      <span class="meta-value">5 Weeks (Execution-First)</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Modules</span>
+      <span class="meta-value">11 Core + 1 Infra Layer</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Architecture</span>
+      <span class="meta-value">Microservice-Ready Monolith</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Stack</span>
+      <span class="meta-value">Next.js · FastAPI · PostgreSQL · AWS</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Milestones</span>
+      <span class="meta-value">5 Gated Deliverables</span>
+    </div>
+  </div>
+  <div class="cover-modules">
+    <span class="mod-pill">Patient Booking</span>
+    <span class="mod-pill">Doctor Home Visit</span>
+    <span class="mod-pill">Nurse Dispatch</span>
+    <span class="mod-pill">Teleconsultation</span>
+    <span class="mod-pill">SmartConsult</span>
+    <span class="mod-pill">CareClose</span>
+    <span class="mod-pill">WhatsApp Automation</span>
+    <span class="mod-pill">PriceFirst</span>
+    <span class="mod-pill">Basic EMR</span>
+    <span class="mod-pill">Command Center</span>
+    <span class="mod-pill">Diagnostics Lite</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="sticky-nav">
+  <a href="#requirements">01 · Requirements</a>
+  <a href="#architecture">02 · Architecture</a>
+  <a href="#modules">03 · Modules</a>
+  <a href="#timeline">04 · Timeline</a>
+  <a href="#team">05 · Team</a>
+  <a href="#cost">06 · Cost</a>
+  <a href="#risks">07 · Risks</a>
+  <a href="#future">08 · Future</a>
+</nav>
+
+<!-- ── SECTION 1: REQUIREMENTS ── -->
+<section id="requirements">
+  <div class="section-tag">Section 01</div>
+  <h2 class="section-title">Requirements Analysis & Categorization</h2>
+  <p class="section-desc">Client requirements parsed, de-duplicated, and grouped into 5 functional tiers with explicit success criteria for each.</p>
+
+  <!-- Tier Summary -->
+  <div class="card-grid" style="margin-bottom:40px;">
+    <div class="card card-accent-teal">
+      <div class="card-num">TIER A · PATIENT LAYER</div>
+      <div class="card-title">Patient-Facing Interfaces</div>
+      <div class="card-desc">All touchpoints where patients initiate, track, and interact: booking portal, WhatsApp bot, PriceFirst pricing display, teleconsult UI.</div>
+      <div class="tag-row">
+        <span class="tag tag-teal">Booking</span>
+        <span class="tag tag-teal">WhatsApp</span>
+        <span class="tag tag-teal">PriceFirst</span>
+        <span class="tag tag-teal">Teleconsult UI</span>
+      </div>
+    </div>
+    <div class="card card-accent-blue">
+      <div class="card-num">TIER B · PROVIDER LAYER</div>
+      <div class="card-title">Healthcare Provider Workflows</div>
+      <div class="card-desc">Doctor home visit dispatch, nurse/attender assignment, SmartConsult (vitals + digital auscultation), and CareClose summary engine.</div>
+      <div class="tag-row">
+        <span class="tag tag-blue">Home Visit</span>
+        <span class="tag tag-blue">Dispatch</span>
+        <span class="tag tag-blue">SmartConsult</span>
+        <span class="tag tag-blue">CareClose</span>
+      </div>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-num">TIER C · RECORDS LAYER</div>
+      <div class="card-title">EMR & Diagnostics</div>
+      <div class="card-desc">Basic EMR with visit history, prescriptions, and patient timelines. Diagnostics Lite: test ordering, home sample collection, report upload and WhatsApp share.</div>
+      <div class="tag-row">
+        <span class="tag tag-amber">EMR</span>
+        <span class="tag tag-amber">Prescriptions</span>
+        <span class="tag tag-amber">Lab Booking</span>
+        <span class="tag tag-amber">Reports</span>
+      </div>
+    </div>
+    <div class="card card-accent-purple">
+      <div class="card-num">TIER D · OPS LAYER</div>
+      <div class="card-title">Command Center & Operations</div>
+      <div class="card-desc">Live dashboard for tracking all active visits, teleconsults, dispatches, and escalations in real-time. Role-based access for admin, doctors, coordinators.</div>
+      <div class="tag-row">
+        <span class="tag tag-purple">Dashboard</span>
+        <span class="tag tag-purple">Live Ops</span>
+        <span class="tag tag-purple">RBAC</span>
+        <span class="tag tag-purple">Escalations</span>
+      </div>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-num">TIER E · PLATFORM LAYER</div>
+      <div class="card-title">Core Infrastructure</div>
+      <div class="card-desc">Auth (JWT + OTP), multi-tenant RBAC, database schema, API gateway, notification engine, multilingual support (English + Telugu), CI/CD.</div>
+      <div class="tag-row">
+        <span class="tag tag-green">Auth/RBAC</span>
+        <span class="tag tag-green">Multi-lingual</span>
+        <span class="tag tag-green">Notifications</span>
+        <span class="tag tag-green">CI/CD</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Negotiable Requirements -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:20px;color:#fff;margin-bottom:20px;">Non-Negotiable Requirements (Production Gate)</h3>
+  <div class="card-grid-2">
+    <div class="card">
+      <div class="card-title" style="font-size:15px;">🔐 Role-Based Access Control</div>
+      <div class="card-desc">6 distinct roles: Super Admin, Coordinator, Doctor (Field), Doctor (Tele), Nurse/Attender, Patient. Each with scoped permissions and route guards.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:15px;">🌐 Multilingual (EN + Telugu)</div>
+      <div class="card-desc">All patient-facing UI elements, WhatsApp messages, and CareClose summaries must render in both languages. i18n framework baked into Day 1 architecture.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:15px;">📲 WhatsApp-First Communication</div>
+      <div class="card-desc">Booking confirmations, visit updates, CareClose summaries, and report shares — all via WhatsApp. Not email, not SMS as primary. Meta Business API integration.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:15px;">⚡ Real-World Ready (Not Prototype)</div>
+      <div class="card-desc">Scalable PostgreSQL schema, proper error handling, audit logs, and deployment on AWS with staging + production environments. No demo-only shortcuts.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:15px;">📊 Transparent Pricing (PriceFirst)</div>
+      <div class="card-desc">Every service type (home visit, teleconsult, diagnostics) must display price before booking is confirmed. Price config managed by admin panel.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:15px;">📋 Post-Visit Summary (CareClose)</div>
+      <div class="card-desc">Structured SOAP-format summary auto-generated after every visit, reviewed by doctor, then dispatched to patient via WhatsApp within 30 min of visit close.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 2: ARCHITECTURE ── -->
+<section id="architecture">
+  <div class="section-tag">Section 02</div>
+  <h2 class="section-title">Technical Architecture</h2>
+  <p class="section-desc">Microservice-ready modular monolith — starts unified for speed, structured to split into services post Phase 1 without code rewrites.</p>
+
+  <div class="two-col" style="margin-bottom:40px;">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;font-size:18px;color:#fff;margin-bottom:20px;">Tech Stack by Layer</h3>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label">Frontend</div>
+        <div class="arch-layer-items">
+          <div class="tech-chip"><span class="dot" style="background:#00c4a7"></span>Next.js 14 (App Router)</div>
+          <div class="tech-chip"><span class="dot" style="background:#3178c6"></span>TypeScript</div>
+          <div class="tech-chip"><span class="dot" style="background:#06b6d4"></span>Tailwind CSS</div>
+          <div class="tech-chip"><span class="dot" style="background:#f59e0b"></span>shadcn/ui</div>
+          <div class="tech-chip"><span class="dot" style="background:#6366f1"></span>Zustand</div>
+          <div class="tech-chip"><span class="dot" style="background:#22c55e"></span>i18next</div>
+        </div>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label">Backend</div>
+        <div class="arch-layer-items">
+          <div class="tech-chip"><span class="dot" style="background:#009688"></span>FastAPI (Python 3.12)</div>
+          <div class="tech-chip"><span class="dot" style="background:#4caf50"></span>SQLAlchemy ORM</div>
+          <div class="tech-chip"><span class="dot" style="background:#ff9800"></span>Celery + Redis</div>
+          <div class="tech-chip"><span class="dot" style="background:#2196f3"></span>Pydantic v2</div>
+          <div class="tech-chip"><span class="dot" style="background:#9c27b0"></span>Alembic Migrations</div>
+        </div>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label">Database</div>
+        <div class="arch-layer-items">
+          <div class="tech-chip"><span class="dot" style="background:#336791"></span>PostgreSQL 16</div>
+          <div class="tech-chip"><span class="dot" style="background:#dc382d"></span>Redis (Cache + Queue)</div>
+          <div class="tech-chip"><span class="dot" style="background:#f39c12"></span>AWS S3 (Files/Reports)</div>
+        </div>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label">Integrations</div>
+        <div class="arch-layer-items">
+          <div class="tech-chip"><span class="dot" style="background:#25d366"></span>Meta WhatsApp API</div>
+          <div class="tech-chip"><span class="dot" style="background:#0052cc"></span>Daily.co (Video)</div>
+          <div class="tech-chip"><span class="dot" style="background:#635bff"></span>Razorpay</div>
+          <div class="tech-chip"><span class="dot" style="background:#00c4a7"></span>Firebase OTP</div>
+          <div class="tech-chip"><span class="dot" style="background:#ff6d00"></span>FCM Push</div>
+        </div>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label">Infrastructure</div>
+        <div class="arch-layer-items">
+          <div class="tech-chip"><span class="dot" style="background:#ff9900"></span>AWS EC2 (Mumbai)</div>
+          <div class="tech-chip"><span class="dot" style="background:#ff9900"></span>AWS RDS PostgreSQL</div>
+          <div class="tech-chip"><span class="dot" style="background:#ff9900"></span>AWS S3 + CloudFront</div>
+          <div class="tech-chip"><span class="dot" style="background:#2496ed"></span>Docker + Compose</div>
+          <div class="tech-chip"><span class="dot" style="background:#f05032"></span>GitHub Actions CI</div>
+          <div class="tech-chip"><span class="dot" style="background:#00c4a7"></span>Nginx Reverse Proxy</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;font-size:18px;color:#fff;margin-bottom:20px;">Architecture Decisions</h3>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:20px 22px;">
+          <div class="card-title" style="font-size:14px;margin-bottom:6px;">Why Modular Monolith?</div>
+          <div class="card-desc" style="font-size:13px;">Microservices add 3–4 weeks of infra overhead. A domain-separated monolith delivers Phase 1 in 5 weeks and cleanly splits into services at Phase 2 (ICU, diagnostics platform, AI) with no schema changes.</div>
+        </div>
+        <div class="card" style="padding:20px 22px;">
+          <div class="card-title" style="font-size:14px;margin-bottom:6px;">Why FastAPI over Node/Django?</div>
+          <div class="card-desc" style="font-size:13px;">FastAPI provides async-first performance, automatic OpenAPI docs, native Pydantic validation, and seamless AI/ML integration for Phase 2 without stack changes.</div>
+        </div>
+        <div class="card" style="padding:20px 22px;">
+          <div class="card-title" style="font-size:14px;margin-bottom:6px;">Database Design Principle</div>
+          <div class="card-desc" style="font-size:13px;">Single multi-tenant PostgreSQL schema with tenant_id on all tables. Soft deletes everywhere. JSONB fields for flexible clinical data (vitals, SmartConsult inputs). Full audit trail on patient records.</div>
+        </div>
+        <div class="card" style="padding:20px 22px;">
+          <div class="card-title" style="font-size:14px;margin-bottom:6px;">WhatsApp Architecture</div>
+          <div class="card-desc" style="font-size:13px;">Webhook receiver → Redis queue → Celery workers → Meta Cloud API. All WhatsApp flows are template-based (pre-approved). Bot state stored in Redis with 24hr session window for free-form conversations.</div>
+        </div>
+        <div class="card" style="padding:20px 22px;">
+          <div class="card-title" style="font-size:14px;margin-bottom:6px;">Security Approach</div>
+          <div class="card-desc" style="font-size:13px;">JWT + refresh tokens, OTP-based patient auth, doctor/staff SSO via Firebase. PHI data encrypted at rest (AES-256). All API routes behind RBAC middleware. HIPAA-aligned data handling.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Layer -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:18px;color:#fff;margin-bottom:20px;">Core API Domain Map</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-num">/api/v1/auth</div>
+      <div class="card-desc">OTP login, JWT issue/refresh, role assignment, session management, logout</div>
+      <div class="tag-row"><span class="tag tag-green">Public</span><span class="tag tag-gray">All Roles</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/patients</div>
+      <div class="card-desc">Patient CRUD, profile, medical history, linked family members, address book</div>
+      <div class="tag-row"><span class="tag tag-blue">Protected</span><span class="tag tag-gray">Patient + Staff</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/bookings</div>
+      <div class="card-desc">Create, update, cancel bookings. Slot availability. Provider assignment. Price quote</div>
+      <div class="tag-row"><span class="tag tag-blue">Protected</span><span class="tag tag-gray">All</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/visits</div>
+      <div class="card-desc">Home visit lifecycle (assigned → en-route → arrived → completed). GPS tracking. Notes</div>
+      <div class="tag-row"><span class="tag tag-blue">Protected</span><span class="tag tag-gray">Doctor + Coord</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/teleconsult</div>
+      <div class="card-desc">Session creation, Daily.co room provisioning, recording, SmartConsult data bridge</div>
+      <div class="tag-row"><span class="tag tag-blue">Protected</span><span class="tag tag-gray">Doctor + Patient</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/emr</div>
+      <div class="card-desc">Prescriptions, diagnoses, vitals history, visit notes, document attachments</div>
+      <div class="tag-row"><span class="tag tag-red">Sensitive PHI</span><span class="tag tag-gray">Doctor + Patient</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/dispatch</div>
+      <div class="card-desc">Nurse/attender pool management, auto/manual assignment, live location, shift tracking</div>
+      <div class="tag-row"><span class="tag tag-blue">Protected</span><span class="tag tag-gray">Coord + Admin</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/whatsapp</div>
+      <div class="card-desc">Webhook handler, template dispatch, CareClose share, report share, follow-up scheduler</div>
+      <div class="tag-row"><span class="tag tag-amber">Webhook</span><span class="tag tag-gray">System</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/diagnostics</div>
+      <div class="card-desc">Test ordering, sample collection scheduling, partner lab assignment, report upload</div>
+      <div class="tag-row"><span class="tag tag-blue">Protected</span><span class="tag tag-gray">Doctor + Patient</span></div>
+    </div>
+    <div class="card">
+      <div class="card-num">/api/v1/dashboard</div>
+      <div class="card-desc">Live ops metrics, active visit counts, SSE/WebSocket live feed, alert management</div>
+      <div class="tag-row"><span class="tag tag-purple">Admin</span><span class="tag tag-gray">Coord + Admin</span></div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- DB Schema -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:18px;color:#fff;margin-bottom:20px;">Core Database Schema — Key Tables</h3>
+  <div class="infra-grid">
+    <div class="infra-block">
+      <h4>👤 users + patient_profiles</h4>
+      <div class="infra-row"><span class="infra-key">users</span><span class="infra-val">id, phone, role, tenant_id, otp_hash, is_active, created_at</span></div>
+      <div class="infra-row"><span class="infra-key">patient_profiles</span><span class="infra-val">user_id, name_en, name_te, dob, blood_group, allergies, insurance_id</span></div>
+      <div class="infra-row"><span class="infra-key">addresses</span><span class="infra-val">patient_id, label, line1, city, pincode, lat, lng, is_default</span></div>
+    </div>
+    <div class="infra-block">
+      <h4>📅 bookings + visits</h4>
+      <div class="infra-row"><span class="infra-key">bookings</span><span class="infra-val">id, patient_id, service_type, slot_time, status, price_quoted, payment_status</span></div>
+      <div class="infra-row"><span class="infra-key">visits</span><span class="infra-val">booking_id, provider_id, status, arrived_at, completed_at, vitals_json, notes</span></div>
+      <div class="infra-row"><span class="infra-key">visit_summaries</span><span class="infra-val">visit_id, soap_json, wa_sent_at, doctor_reviewed, signed_by</span></div>
+    </div>
+    <div class="infra-block">
+      <h4>🏥 emr_records</h4>
+      <div class="infra-row"><span class="infra-key">prescriptions</span><span class="infra-val">patient_id, visit_id, medications_json, instructions, issued_by, issued_at</span></div>
+      <div class="infra-row"><span class="infra-key">diagnoses</span><span class="infra-val">patient_id, visit_id, icd10_code, description, severity, notes</span></div>
+      <div class="infra-row"><span class="infra-key">lab_reports</span><span class="infra-val">patient_id, order_id, s3_path, lab_name, reported_at, wa_shared</span></div>
+    </div>
+    <div class="infra-block">
+      <h4>📦 dispatch + teleconsult</h4>
+      <div class="infra-row"><span class="infra-key">providers</span><span class="infra-val">user_id, type, license_no, is_available, current_lat, current_lng, rating</span></div>
+      <div class="infra-row"><span class="infra-key">dispatch_assignments</span><span class="infra-val">booking_id, provider_id, assigned_at, eta_min, status, notes</span></div>
+      <div class="infra-row"><span class="infra-key">tele_sessions</span><span class="infra-val">booking_id, daily_room_url, started_at, ended_at, recording_s3, smartconsult_data</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 3: MODULES ── -->
+<section id="modules">
+  <div class="section-tag">Section 03</div>
+  <h2 class="section-title">Module Breakdown</h2>
+  <p class="section-desc">11 production modules with feature scope, dependencies, and integration points. Click each module to expand full detail.</p>
+
+  <!-- M1 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(0,196,167,.12)">📅</div>
+      <div class="module-header-text">
+        <h4>M1 · Patient Booking System</h4>
+        <p>Multi-service booking with PriceFirst, slot management, WhatsApp confirmation</p>
+      </div>
+      <span class="badge badge-teal"><span class="dot"></span>Core</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <div class="feature-grid">
+        <div class="feature-item">Book doctor home visit, teleconsult, nurse service, SmartConsult, or diagnostics from single flow</div>
+        <div class="feature-item">PriceFirst: price shown before slot selection and payment — no hidden costs</div>
+        <div class="feature-item">Slot availability engine with per-provider calendar and real-time blocking</div>
+        <div class="feature-item">Booking confirmation via WhatsApp within 60 seconds of payment</div>
+        <div class="feature-item">Booking management: reschedule, cancel with T-2hr rule, refund trigger</div>
+        <div class="feature-item">Admin override: manual slot assignment, emergency booking creation</div>
+        <div class="feature-item">Multilingual booking UI (English + Telugu toggle at page level)</div>
+        <div class="feature-item">Guest booking via phone OTP — no mandatory app install</div>
+      </div>
+      <div class="tag-row" style="margin-top:16px;">
+        <span class="api-chip">POST /bookings/create</span>
+        <span class="api-chip">GET /bookings/slots</span>
+        <span class="api-chip">PATCH /bookings/{id}/cancel</span>
+        <span class="api-chip">GET /pricing/quote</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- M2 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(30,111,255,.12)">🏠</div>
+      <div class="module-header-text">
+        <h4>M2 · Doctor Home Visit Module</h4>
+        <p>End-to-end home visit lifecycle from dispatch to clinical documentation</p>
+      </div>
+      <span class="badge badge-teal"><span class="dot"></span>Core</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <div class="feature-grid">
+        <div class="feature-item">Doctor mobile view: assigned visits list, patient address with map, one-tap navigation</div>
+        <div class="feature-item">Visit status workflow: Accepted → En-Route → Arrived → In-Progress → Completed</div>
+        <div class="feature-item">Live GPS breadcrumb sent to Command Center during visit (5-min ping)</div>
+        <div class="feature-item">Patient notification at each status change via WhatsApp (en-route, arrived, completed)</div>
+        <div class="feature-item">In-visit vitals entry: BP, SpO2, pulse, temperature, weight, RR, blood glucose</div>
+        <div class="feature-item">SOAP note entry with template-based structure, voice-to-text support</div>
+        <div class="feature-item">Prescription writing with drug database lookup and dosage standard templates</div>
+        <div class="feature-item">Test ordering (triggers Diagnostics Lite module) and lab referrals from visit</div>
+      </div>
+      <div class="tag-row" style="margin-top:16px;">
+        <span class="api-chip">POST /visits/{id}/status</span>
+        <span class="api-chip">POST /visits/{id}/vitals</span>
+        <span class="api-chip">POST /emr/prescriptions</span>
+        <span class="api-chip">WS /visits/{id}/location</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(34,197,94,.12)">👩‍⚕️</div>
+      <div class="module-header-text">
+        <h4>M3 · Nurse / Attender Dispatch Module</h4>
+        <p>Pool management, smart assignment, shift tracking, live coordination</p>
+      </div>
+      <span class="badge badge-teal"><span class="dot"></span>Core</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <div class="feature-grid">
+        <div class="feature-item">Nurse/attender pool with skills tagging (wound care, ICU support, pediatric, elderly)</div>
+        <div class="feature-item">Auto-assignment algorithm: proximity + availability + skill match + rating score</div>
+        <div class="feature-item">Manual override by coordinator from Command Center with instant notification</div>
+        <div class="feature-item">Shift scheduling: morning/evening/24hr duty calendar with conflict detection</div>
+        <div class="feature-item">Live location tracking during active assignments</div>
+        <div class="feature-item">Task checklist per visit type (dressing, IV setup, mobility assist, medication)</div>
+        <div class="feature-item">Multi-day assignment support (post-surgical, bedridden patient care)</div>
+        <div class="feature-item">Daily attendance and task completion report for admin</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- M4 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(168,85,247,.12)">💻</div>
+      <div class="module-header-text">
+        <h4>M4 · Teleconsultation Module</h4>
+        <p>HD video consult with prescription, recordings, and WhatsApp follow-through</p>
+      </div>
+      <span class="badge badge-teal"><span class="dot"></span>Core</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <div class="feature-grid">
+        <div class="feature-item">Daily.co SDK integration — browser-based, no app download for patient</div>
+        <div class="feature-item">Waiting room with queue position display and estimated wait time</div>
+        <div class="feature-item">Doctor sees patient history, previous prescriptions, and last vitals during call</div>
+        <div class="feature-item">Screen share / image share from patient (upload symptom photos, reports)</div>
+        <div class="feature-item">Post-call: prescription generation, diagnosis entry, test ordering</div>
+        <div class="feature-item">Session recording (opt-in, stored S3, accessible by patient for 30 days)</div>
+        <div class="feature-item">CareClose triggered automatically at session end</div>
+        <div class="feature-item">WhatsApp link sent to patient 10 minutes before scheduled consult</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- M5 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(245,158,11,.12)">🩺</div>
+      <div class="module-header-text">
+        <h4>M5 · SmartConsult (Hybrid Assisted Consultation)</h4>
+        <p>Field vitals + digital auscultation + senior doctor tele-guidance in one session</p>
+      </div>
+      <span class="badge badge-amber"><span class="dot"></span>Advanced</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <p style="color:var(--text2);font-size:13.5px;margin-bottom:16px;">SmartConsult is AYUSHZEN's premium hybrid model — a junior doctor or nurse is physically present at the patient's home, assisted in real-time by a senior specialist via teleconsult. All clinical data is shared live.</p>
+      <div class="feature-grid">
+        <div class="feature-item">Split session: field provider enters vitals live; senior doctor views in real-time on same call</div>
+        <div class="feature-item">Digital stethoscope integration (Eko CORE 500 / Littmann 3200 BT) — audio streamed to tele-doctor</div>
+        <div class="feature-item">Live vitals dashboard overlay during video call (BP, SpO2, ECG strip if device available)</div>
+        <div class="feature-item">Senior doctor can annotate, draw on shared patient screen, and type instructions</div>
+        <div class="feature-item">Diagnosis and prescription issued by senior doctor, countersigned by field provider</div>
+        <div class="feature-item">Full session recorded and added to patient EMR</div>
+        <div class="feature-item">SmartConsult data schema: structured JSON for each device reading in session</div>
+        <div class="feature-item">Fallback: if device unavailable, field provider manually enters all readings</div>
+      </div>
+      <div class="note-box" style="margin-top:16px;">
+        <strong>Note:</strong> Digital stethoscope integration is device-dependent. Phase 1 implements the data bridge (BT audio stream → tele-session overlay). Physical devices are client-procured. SDK integration for Eko CORE included in scope; Littmann 3200 BT as optional extension.
+      </div>
+    </div>
+  </div>
+
+  <!-- M6 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(0,196,167,.12)">📋</div>
+      <div class="module-header-text">
+        <h4>M6 · CareClose (Post-Visit Summary Engine)</h4>
+        <p>Auto-generated structured summaries dispatched via WhatsApp within 30 minutes</p>
+      </div>
+      <span class="badge badge-teal"><span class="dot"></span>Core</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <div class="feature-grid">
+        <div class="feature-item">SOAP-format summary auto-assembled from visit notes, vitals, diagnosis, prescription</div>
+        <div class="feature-item">Doctor reviews and approves before dispatch (1-click approval from mobile)</div>
+        <div class="feature-item">WhatsApp message in patient's preferred language (EN or Telugu)</div>
+        <div class="feature-item">PDF summary attached to WhatsApp message and saved to EMR</div>
+        <div class="feature-item">Follow-up instructions highlighted: medications, next visit, red flag symptoms</div>
+        <div class="feature-item">Auto-follow-up message triggered at 48hr and 7-day post visit</div>
+        <div class="feature-item">SLA enforcement: auto-escalate to coordinator if not dispatched in 30 min</div>
+        <div class="feature-item">Patient can reply via WhatsApp to ask questions (bot routes to doctor inbox)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- M7 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(37,211,102,.12)">💬</div>
+      <div class="module-header-text">
+        <h4>M7 · WhatsApp Automation Engine</h4>
+        <p>Full-lifecycle automation: booking, updates, CareClose, diagnostics, follow-ups</p>
+      </div>
+      <span class="badge badge-teal"><span class="dot"></span>Core</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <p style="color:var(--text2);font-size:13.5px;margin-bottom:16px;">All WhatsApp flows use Meta-approved message templates. Free-form conversations within 24hr window use session messaging for bot interactions. Redis-backed state machine manages bot conversation flow.</p>
+      <div class="feature-grid">
+        <div class="feature-item">Booking confirmation with service details, doctor name, scheduled time, and cancellation link</div>
+        <div class="feature-item">Doctor en-route notification with ETA (triggered by GPS status update)</div>
+        <div class="feature-item">Visit completion + CareClose PDF attachment message</div>
+        <div class="feature-item">Teleconsult join link delivered 10 minutes before session</div>
+        <div class="feature-item">Lab report ready notification with encrypted download link (48hr expiry)</div>
+        <div class="feature-item">Inbound bot: "BOOK", "STATUS", "REPORT", "HELP" keyword commands</div>
+        <div class="feature-item">48hr and 7-day follow-up automated messages post-visit</div>
+        <div class="feature-item">Payment receipt and invoice via WhatsApp (Razorpay webhook triggered)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- M8 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(245,158,11,.12)">💰</div>
+      <div class="module-header-text">
+        <h4>M8 · PriceFirst (Transparent Pricing Engine)</h4>
+        <p>Real-time price quotes before booking — admin-configurable, variant-aware</p>
+      </div>
+      <span class="badge badge-teal"><span class="dot"></span>Core</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <div class="feature-grid">
+        <div class="feature-item">Service pricing matrix: base fare + distance surcharge + time-of-day + specialization premium</div>
+        <div class="feature-item">Price shown at Step 1 of booking flow — no price surprise at checkout</div>
+        <div class="feature-item">Admin price configurator: set prices per service type, per zone, per doctor tier</div>
+        <div class="feature-item">Price breakdown display (base + travel + platform fee) for full transparency</div>
+        <div class="feature-item">Coupon/promo code engine with admin campaign management</div>
+        <div class="feature-item">Price locked at booking time — immune to mid-visit changes</div>
+        <div class="feature-item">WhatsApp quote flow: patient sends "PRICE" to get a quote without opening app</div>
+        <div class="feature-item">Invoice generation with GST breakup, sent via WhatsApp post-payment</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- M9 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(239,68,68,.12)">🏥</div>
+      <div class="module-header-text">
+        <h4>M9 · Basic EMR</h4>
+        <p>Patient-centric medical records: prescriptions, diagnoses, vitals, documents</p>
+      </div>
+      <span class="badge badge-red"><span class="dot"></span>PHI Sensitive</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <div class="feature-grid">
+        <div class="feature-item">Complete patient timeline: every visit, every prescription, every test in one view</div>
+        <div class="feature-item">Prescription management: drug name, dosage, frequency, duration, instructions (EN + Telugu)</div>
+        <div class="feature-item">Diagnosis history with ICD-10 code support and free-text descriptions</div>
+        <div class="feature-item">Vitals trending graphs: last 10 BP readings, SpO2, weight over time</div>
+        <div class="feature-item">Document vault: upload, store, and retrieve past reports, scans, discharge summaries</div>
+        <div class="feature-item">Doctor notes and follow-up plans with reminder scheduling</div>
+        <div class="feature-item">Patient-facing EMR view: simplified, in Telugu for non-English patients</div>
+        <div class="feature-item">Audit trail: who accessed, who edited, when — full PHI access log</div>
+      </div>
+      <div class="highlight-box" style="margin-top:16px;">
+        <p><strong>Data Security:</strong> All PHI fields encrypted at rest (AES-256). S3 objects with SSE. Database RLS (Row-Level Security) prevents cross-patient data access. Soft deletes only — no permanent deletion of clinical records.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- M10 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(168,85,247,.12)">📊</div>
+      <div class="module-header-text">
+        <h4>M10 · Command Center Dashboard</h4>
+        <p>Live operations control panel for coordinators and admin</p>
+      </div>
+      <span class="badge badge-amber"><span class="dot"></span>Operations</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <div class="feature-grid">
+        <div class="feature-item">Live map view: all active visits plotted with provider GPS, status color-coding</div>
+        <div class="feature-item">Real-time counters: active visits, pending bookings, providers on-field, SLA breaches</div>
+        <div class="feature-item">Today's operations feed: chronological event log for all bookings and visits</div>
+        <div class="feature-item">Unassigned booking queue with one-click assign to available provider</div>
+        <div class="feature-item">Escalation alerts: visit overdue, CareClose SLA breach, provider unreachable</div>
+        <div class="feature-item">Patient communication panel: send message, call, or trigger WhatsApp from dashboard</div>
+        <div class="feature-item">Daily/weekly performance metrics: completion rate, avg visit time, NPS trend</div>
+        <div class="feature-item">Coordinator availability board: who's on duty, who's available to take calls</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- M11 -->
+  <div class="module-detail">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:rgba(245,158,11,.12)">🔬</div>
+      <div class="module-header-text">
+        <h4>M11 · Diagnostics & Radiology Integration (Lite)</h4>
+        <p>Partner/aggregation model — test ordering, home collection, report delivery</p>
+      </div>
+      <span class="badge badge-amber"><span class="dot"></span>Phase 1 Lite</span>
+      <span class="module-chevron">▼</span>
+    </div>
+    <div class="module-body">
+      <p style="color:var(--text2);font-size:13.5px;margin-bottom:16px;">Implemented as a partner aggregation model — AYUSHZEN does not build a lab system; it integrates with partner labs for ordering, sample collection, and report delivery.</p>
+      <div class="feature-grid">
+        <div class="feature-item">Doctor can order tests directly from visit screen or teleconsult prescription</div>
+        <div class="feature-item">Test catalogue: common blood panels, urine, imaging referrals (from admin-managed list)</div>
+        <div class="feature-item">Home sample collection scheduling: patient selects time slot for phlebotomist visit</div>
+        <div class="feature-item">Partner lab assignment: manual assignment by coordinator (Phase 1); auto-assign Phase 2</div>
+        <div class="feature-item">Collection confirmed via WhatsApp to patient with technician name and ETA</div>
+        <div class="feature-item">Report upload portal for partner labs (secure web form, S3 direct upload)</div>
+        <div class="feature-item">Report linked to patient EMR automatically on upload</div>
+        <div class="feature-item">Report ready notification to patient and referring doctor via WhatsApp</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ── SECTION 4: TIMELINE ── -->
+<section id="timeline">
+  <div class="section-tag">Section 04</div>
+  <h2 class="section-title">Week-Wise Execution Plan</h2>
+  <p class="section-desc">5 gated delivery weeks. Each week ends with a deployable checkpoint. No week is behind schedule if previous gate is passed.</p>
+
+  <div class="timeline">
+
+    <!-- Week 1 -->
+    <div class="week-block">
+      <div class="week-label">
+        <div class="wnum">WEEK 1</div>
+        <div class="wdate">Days 1–7</div>
+        <div class="week-dot"></div>
+      </div>
+      <div class="week-content">
+        <h3>Foundation + Core Booking</h3>
+        <div class="week-subtitle">Infrastructure, Auth, Database Schema, Patient Booking System, PriceFirst</div>
+        <div class="task-list">
+          <div class="task-item">AWS EC2 + RDS + S3 setup: staging and production environments provisioned with Docker Compose</div>
+          <div class="task-item">PostgreSQL schema: all core tables (users, patients, bookings, visits, providers, emr base) with migrations</div>
+          <div class="task-item">FastAPI project structure: domain-separated routers, middleware (RBAC, rate-limiting, audit log), Pydantic models</div>
+          <div class="task-item">Auth module: OTP-based login via Firebase, JWT issue/refresh, 6-role permission matrix wired to all routes</div>
+          <div class="task-item">Patient Booking System: service selection → pricing quote (PriceFirst) → slot picker → confirmation → WhatsApp message</div>
+          <div class="task-item">Slot availability engine: per-provider calendar, real-time blocking, admin slot management</div>
+          <div class="task-item">Razorpay payment integration: checkout flow, webhook handler, booking status update on payment</div>
+          <div class="task-item">Next.js project setup: i18next (EN + Telugu), Tailwind + shadcn/ui, route structure, auth guards</div>
+          <div class="task-item">Meta WhatsApp API setup: business account, number registration, template submission (booking confirmation)</div>
+          <div class="task-item">GitHub Actions CI/CD pipeline: auto-deploy to staging on push to main</div>
+        </div>
+        <div class="deliverable-box">
+          <div class="del-label">Week 1 Gate · Deliverables</div>
+          <ul>
+            <li>Staging environment live</li>
+            <li>Patient can book + pay</li>
+            <li>WhatsApp confirmation sent</li>
+            <li>All 6 roles can log in</li>
+            <li>PriceFirst working</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 2 -->
+    <div class="week-block">
+      <div class="week-label">
+        <div class="wnum">WEEK 2</div>
+        <div class="wdate">Days 8–14</div>
+        <div class="week-dot"></div>
+      </div>
+      <div class="week-content">
+        <h3>Visit Workflows + Dispatch + WhatsApp Engine</h3>
+        <div class="week-subtitle">Doctor Home Visit, Nurse/Attender Dispatch, WhatsApp Automation (all flows)</div>
+        <div class="task-list">
+          <div class="task-item">Doctor mobile UI: assigned visits list, patient detail, map navigation, status update workflow (Accepted → Completed)</div>
+          <div class="task-item">Visit lifecycle API: status state machine with WebSocket broadcast to Command Center on each transition</div>
+          <div class="task-item">GPS location ping: doctor app sends location every 5 minutes during active visit → stored in visits table</div>
+          <div class="task-item">In-visit vitals form: BP, SpO2, pulse, temp, weight, RR, glucose — validated and stored in EMR</div>
+          <div class="task-item">Nurse/attender dispatch module: provider pool management, auto-assignment algorithm (proximity + skills + availability)</div>
+          <div class="task-item">Shift management: duty calendar, conflict detection, coordinator override panel</div>
+          <div class="task-item">WhatsApp engine (full): Celery workers for all 8 template types (confirmation, en-route, arrived, completed, tele-link, report-ready, follow-up, invoice)</div>
+          <div class="task-item">Inbound WhatsApp bot: keyword command parser (BOOK, STATUS, REPORT, HELP, PRICE)</div>
+          <div class="task-item">Coordinator dashboard v1: active visits map, unassigned queue, manual assignment panel</div>
+        </div>
+        <div class="deliverable-box">
+          <div class="del-label">Week 2 Gate · Deliverables</div>
+          <ul>
+            <li>Doctor completes full visit lifecycle</li>
+            <li>Nurse dispatched & tracked</li>
+            <li>WhatsApp flow end-to-end</li>
+            <li>Coordinator can assign providers</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 3 -->
+    <div class="week-block">
+      <div class="week-label">
+        <div class="wnum">WEEK 3</div>
+        <div class="wdate">Days 15–21</div>
+        <div class="week-dot"></div>
+      </div>
+      <div class="week-content">
+        <h3>Teleconsult + SmartConsult + EMR</h3>
+        <div class="week-subtitle">Full video consult system, SmartConsult hybrid flow, Basic EMR patient records</div>
+        <div class="task-list">
+          <div class="task-item">Daily.co integration: room provisioning API, embedded SDK in Next.js, waiting room UI, session recording to S3</div>
+          <div class="task-item">Pre-call screen: patient history panel for doctor, prescription and vitals viewer during call</div>
+          <div class="task-item">Post-call flow: prescription issuance, diagnosis entry, test ordering — all within 2-minute post-call window</div>
+          <div class="task-item">SmartConsult session architecture: dual-participant join (field nurse + tele-doctor), shared vitals panel overlay on video call</div>
+          <div class="task-item">SmartConsult data entry: field provider inputs vitals live → visible in real-time on tele-doctor's call screen</div>
+          <div class="task-item">Eko CORE 500 BT audio bridge: Web Bluetooth API + Daily.co custom track stream (device-conditional)</div>
+          <div class="task-item">Basic EMR: patient timeline, prescription history, diagnosis list, vitals trend charts (Recharts)</div>
+          <div class="task-item">EMR document vault: upload, classify (report/scan/discharge), S3 store, download</div>
+          <div class="task-item">Patient-facing EMR: simplified view with Telugu language support for non-English patients</div>
+        </div>
+        <div class="deliverable-box">
+          <div class="del-label">Week 3 Gate · Deliverables</div>
+          <ul>
+            <li>Teleconsult complete cycle</li>
+            <li>SmartConsult dual-session</li>
+            <li>EMR records accessible</li>
+            <li>Prescriptions generated</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 4 -->
+    <div class="week-block">
+      <div class="week-label">
+        <div class="wnum">WEEK 4</div>
+        <div class="wdate">Days 22–28</div>
+        <div class="week-dot"></div>
+      </div>
+      <div class="week-content">
+        <h3>CareClose + Diagnostics Lite + Command Center (Full)</h3>
+        <div class="week-subtitle">Post-visit summary engine, diagnostics partner model, full operations dashboard</div>
+        <div class="task-list">
+          <div class="task-item">CareClose engine: auto-assemble SOAP summary from visit SOAP notes + vitals + diagnosis + prescription in structured JSON</div>
+          <div class="task-item">CareClose PDF generator (WeasyPrint/ReportLab): bilingual PDF with AYUSHZEN branding, doctor signature, QR-coded for verification</div>
+          <div class="task-item">Doctor approval workflow: push notification to doctor app → 1-click approve → WhatsApp dispatch triggered</div>
+          <div class="task-item">CareClose SLA watchdog: Celery beat job checks for unsigned summaries >20 min → escalation alert to coordinator</div>
+          <div class="task-item">Diagnostics Lite: test catalogue CRUD (admin), test ordering from prescription, home collection slot booking</div>
+          <div class="task-item">Partner lab portal: simple web form for report upload (no login required, uses secure signed URL)</div>
+          <div class="task-item">Report → EMR auto-link: S3 upload webhook triggers EMR record creation and WhatsApp notification</div>
+          <div class="task-item">Command Center v2: live metrics board (SSE), escalation alerts, patient communication panel, daily ops summary email</div>
+          <div class="task-item">Admin panel: all configuration (prices, slots, providers, service areas, WhatsApp templates)</div>
+        </div>
+        <div class="deliverable-box">
+          <div class="del-label">Week 4 Gate · Deliverables</div>
+          <ul>
+            <li>CareClose sends to WhatsApp</li>
+            <li>Lab test ordered & report shared</li>
+            <li>Command Center fully live</li>
+            <li>Admin configures all params</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 5 -->
+    <div class="week-block">
+      <div class="week-label">
+        <div class="wnum">WEEK 5</div>
+        <div class="wdate">Days 29–35</div>
+        <div class="week-dot" style="background:var(--amber);box-shadow:0 0 0 2px var(--amber)"></div>
+      </div>
+      <div class="week-content" style="border-color:rgba(245,158,11,.3)">
+        <h3>Integration, QA, UAT & Production Deployment</h3>
+        <div class="week-subtitle">End-to-end testing, performance hardening, production go-live</div>
+        <div class="task-list">
+          <div class="task-item">Cross-module integration testing: full patient journey from booking → visit → EMR → CareClose → diagnostics</div>
+          <div class="task-item">Load testing (Locust): 200 concurrent users on booking + WhatsApp endpoints, DB query optimization</div>
+          <div class="task-item">WhatsApp template approval follow-up with Meta (templates submitted Week 1, approved by now)</div>
+          <div class="task-item">UAT with client team: 2 days of supervised testing with real devices and mock patients</div>
+          <div class="task-item">Bug triage and hotfix sprint (2 days reserved for critical issues found in UAT)</div>
+          <div class="task-item">Security review: API endpoint audit, PHI data access test, JWT rotation test, SQL injection check</div>
+          <div class="task-item">Production environment: final RDS sizing, S3 lifecycle policies, CloudFront CDN setup, SSL certificates</div>
+          <div class="task-item">Monitoring setup: CloudWatch dashboards, error alerting (Sentry), uptime monitoring</div>
+          <div class="task-item">Staff training session: coordinator, doctor, and admin walkthroughs (2-hr session, recorded)</div>
+          <div class="task-item">Go-live: DNS switch, production deployment, Day 1 standby support from dev team</div>
+        </div>
+        <div class="deliverable-box" style="border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.05);">
+          <div class="del-label" style="color:var(--amber);">Week 5 Gate · Production Go-Live</div>
+          <ul>
+            <li>All 11 modules live</li>
+            <li>Zero P1 bugs</li>
+            <li>Staff trained</li>
+            <li>Monitoring active</li>
+            <li>Real patients served</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── SECTION 5: TEAM ── -->
+<section id="team">
+  <div class="section-tag">Section 05</div>
+  <h2 class="section-title">Team Structure & Ownership</h2>
+  <p class="section-desc">Lean 6-person execution team with clear module ownership. No handoff gaps. Every module has a single accountable owner.</p>
+
+  <div class="card-grid" style="margin-bottom:40px;">
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(0,196,167,.15);color:var(--teal)">TL</div>
+      <div>
+        <div class="team-role">Tech Lead · Full-Stack Architect</div>
+        <div class="team-name">Systems Architect</div>
+      </div>
+      <div class="team-desc">Owns architecture decisions, API design, database schema, code reviews, and integration points. Final sign-off on every module before it moves to staging.</div>
+      <div class="team-modules">
+        <span class="tag tag-teal">Architecture</span>
+        <span class="tag tag-teal">SmartConsult</span>
+        <span class="tag tag-teal">Auth/RBAC</span>
+        <span class="tag tag-teal">EMR</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(30,111,255,.15);color:#6fa3ff">BE1</div>
+      <div>
+        <div class="team-role">Senior Backend Engineer</div>
+        <div class="team-name">Backend Engineer 1</div>
+      </div>
+      <div class="team-desc">Core business logic: booking system, visit lifecycle, dispatch algorithm, CareClose engine, diagnostics module. Owns the FastAPI service layer.</div>
+      <div class="team-modules">
+        <span class="tag tag-blue">Booking</span>
+        <span class="tag tag-blue">Visit Lifecycle</span>
+        <span class="tag tag-blue">Dispatch</span>
+        <span class="tag tag-blue">CareClose</span>
+        <span class="tag tag-blue">Diagnostics</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(168,85,247,.15);color:#c084fc">BE2</div>
+      <div>
+        <div class="team-role">Backend Engineer · Integrations</div>
+        <div class="team-name">Backend Engineer 2</div>
+      </div>
+      <div class="team-desc">Owns all external integrations: WhatsApp (Meta API + bot engine), Razorpay, Daily.co, Firebase, S3 uploads. Also owns Celery task workers and notification system.</div>
+      <div class="team-modules">
+        <span class="tag tag-purple">WhatsApp Engine</span>
+        <span class="tag tag-purple">Teleconsult</span>
+        <span class="tag tag-purple">Payments</span>
+        <span class="tag tag-purple">Notifications</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(34,197,94,.15);color:#4ade80">FE</div>
+      <div>
+        <div class="team-role">Frontend Engineer</div>
+        <div class="team-name">Frontend Engineer</div>
+      </div>
+      <div class="team-desc">Owns all Next.js UI: patient booking flow, doctor mobile app, coordinator dashboard, admin panel, EMR views. Responsible for i18n (Telugu), responsive design, and UX quality.</div>
+      <div class="team-modules">
+        <span class="tag tag-green">Patient UI</span>
+        <span class="tag tag-green">Doctor App</span>
+        <span class="tag tag-green">Command Center</span>
+        <span class="tag tag-green">Admin Panel</span>
+        <span class="tag tag-green">i18n</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(245,158,11,.15);color:#fbbf24">QA</div>
+      <div>
+        <div class="team-role">QA Engineer</div>
+        <div class="team-name">QA Engineer</div>
+      </div>
+      <div class="team-desc">Writes and executes test plans from Week 2 onward. End-to-end test cases for every user journey. Manages UAT coordination and bug triage in Week 5. Owns regression suite.</div>
+      <div class="team-modules">
+        <span class="tag tag-amber">Test Planning</span>
+        <span class="tag tag-amber">E2E Tests</span>
+        <span class="tag tag-amber">UAT</span>
+        <span class="tag tag-amber">Bug Triage</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(239,68,68,.15);color:#f87171">DO</div>
+      <div>
+        <div class="team-role">DevOps Engineer (Part-Time)</div>
+        <div class="team-name">DevOps Engineer</div>
+      </div>
+      <div class="team-desc">AWS infrastructure setup (Week 1), Docker + CI/CD pipeline, RDS + S3 config, SSL, CloudFront, CloudWatch monitoring. Available on-call from Week 4 for production prep.</div>
+      <div class="team-modules">
+        <span class="tag tag-red">AWS Setup</span>
+        <span class="tag tag-red">Docker/CI</span>
+        <span class="tag tag-red">Monitoring</span>
+        <span class="tag tag-red">Security</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RACI -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:20px;color:#fff;margin-bottom:20px;">Module Ownership Matrix</h3>
+  <div style="overflow-x:auto;">
+    <table class="milestone-table" style="min-width:700px;">
+      <thead>
+        <tr>
+          <th>Module</th>
+          <th>Primary Owner</th>
+          <th>Support</th>
+          <th>Reviewer</th>
+          <th>Week Target</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Patient Booking System</td>
+          <td><strong>BE1</strong></td>
+          <td>FE, BE2</td>
+          <td>TL</td>
+          <td><span class="badge badge-teal">W1</span></td>
+        </tr>
+        <tr>
+          <td>Doctor Home Visit Module</td>
+          <td><strong>BE1</strong></td>
+          <td>FE</td>
+          <td>TL</td>
+          <td><span class="badge badge-teal">W2</span></td>
+        </tr>
+        <tr>
+          <td>Nurse / Attender Dispatch</td>
+          <td><strong>BE1</strong></td>
+          <td>FE</td>
+          <td>TL</td>
+          <td><span class="badge badge-teal">W2</span></td>
+        </tr>
+        <tr>
+          <td>WhatsApp Automation Engine</td>
+          <td><strong>BE2</strong></td>
+          <td>BE1</td>
+          <td>TL</td>
+          <td><span class="badge badge-teal">W2</span></td>
+        </tr>
+        <tr>
+          <td>Teleconsultation Module</td>
+          <td><strong>BE2</strong></td>
+          <td>FE, TL</td>
+          <td>TL</td>
+          <td><span class="badge badge-teal">W3</span></td>
+        </tr>
+        <tr>
+          <td>SmartConsult</td>
+          <td><strong>TL</strong></td>
+          <td>BE2, FE</td>
+          <td>TL</td>
+          <td><span class="badge badge-teal">W3</span></td>
+        </tr>
+        <tr>
+          <td>Basic EMR</td>
+          <td><strong>TL</strong></td>
+          <td>BE1, FE</td>
+          <td>TL</td>
+          <td><span class="badge badge-teal">W3</span></td>
+        </tr>
+        <tr>
+          <td>CareClose Engine</td>
+          <td><strong>BE1</strong></td>
+          <td>BE2, TL</td>
+          <td>TL</td>
+          <td><span class="badge badge-amber">W4</span></td>
+        </tr>
+        <tr>
+          <td>Diagnostics Lite</td>
+          <td><strong>BE1</strong></td>
+          <td>BE2, FE</td>
+          <td>TL</td>
+          <td><span class="badge badge-amber">W4</span></td>
+        </tr>
+        <tr>
+          <td>Command Center Dashboard</td>
+          <td><strong>FE</strong></td>
+          <td>BE1, BE2</td>
+          <td>TL</td>
+          <td><span class="badge badge-amber">W4</span></td>
+        </tr>
+        <tr>
+          <td>PriceFirst</td>
+          <td><strong>BE1</strong></td>
+          <td>FE</td>
+          <td>TL</td>
+          <td><span class="badge badge-teal">W1</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── SECTION 6: COST ── -->
+<section id="cost">
+  <div class="section-tag">Section 06</div>
+  <h2 class="section-title">Cost Breakdown & Milestones</h2>
+  <p class="section-desc">Milestone-based billing tied directly to gate deliverables. No payment for work that isn't demonstrated and functional.</p>
+
+  <!-- Milestone Table -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:18px;color:#fff;margin-bottom:20px;">Milestone Payment Schedule</h3>
+
+  <div class="cost-header">
+    <div class="cost-header-cell">Milestone</div>
+    <div class="cost-header-cell">Week</div>
+    <div class="cost-header-cell">Deliverable Gate</div>
+    <div class="cost-header-cell">% of Total</div>
+    <div class="cost-header-cell">Payment Amount</div>
+  </div>
+  <div class="cost-rows">
+    <div class="cost-row">
+      <div class="cost-cell bold">M0 · Project Kickoff</div>
+      <div class="cost-cell">Day 1</div>
+      <div class="cost-cell">Contract signed. AWS access granted. Team onboarded. Dev environment setup confirmed.</div>
+      <div class="cost-cell"><div class="pct-bar"><div class="pct-track"><div class="pct-fill" style="width:20%"></div></div><span class="pct-num">20%</span></div></div>
+      <div class="cost-cell accent">₹ [Advance]</div>
+    </div>
+    <div class="cost-row">
+      <div class="cost-cell bold">M1 · Booking Live</div>
+      <div class="cost-cell"><span class="badge badge-teal" style="font-size:10px;padding:3px 8px;">Week 1</span></div>
+      <div class="cost-cell">Patient can book & pay. WhatsApp confirmation sent. All 6 roles login. PriceFirst functional.</div>
+      <div class="cost-cell"><div class="pct-bar"><div class="pct-track"><div class="pct-fill" style="width:15%"></div></div><span class="pct-num">15%</span></div></div>
+      <div class="cost-cell accent">₹ [M1]</div>
+    </div>
+    <div class="cost-row">
+      <div class="cost-cell bold">M2 · Field Ops Live</div>
+      <div class="cost-cell"><span class="badge badge-teal" style="font-size:10px;padding:3px 8px;">Week 2</span></div>
+      <div class="cost-cell">Doctor completes visit lifecycle. Nurse dispatched. WhatsApp flows end-to-end. Coordinator can operate.</div>
+      <div class="cost-cell"><div class="pct-bar"><div class="pct-track"><div class="pct-fill" style="width:20%"></div></div><span class="pct-num">20%</span></div></div>
+      <div class="cost-cell accent">₹ [M2]</div>
+    </div>
+    <div class="cost-row">
+      <div class="cost-cell bold">M3 · Clinical Core Live</div>
+      <div class="cost-cell"><span class="badge badge-teal" style="font-size:10px;padding:3px 8px;">Week 3</span></div>
+      <div class="cost-cell">Teleconsult full cycle. SmartConsult dual-session. EMR records & prescriptions working.</div>
+      <div class="cost-cell"><div class="pct-bar"><div class="pct-track"><div class="pct-fill" style="width:20%"></div></div><span class="pct-num">20%</span></div></div>
+      <div class="cost-cell accent">₹ [M3]</div>
+    </div>
+    <div class="cost-row">
+      <div class="cost-cell bold">M4 · Full Platform Live</div>
+      <div class="cost-cell"><span class="badge badge-amber" style="font-size:10px;padding:3px 8px;">Week 4</span></div>
+      <div class="cost-cell">CareClose dispatching. Lab tests ordered & report shared. Command Center & Admin fully operational.</div>
+      <div class="cost-cell"><div class="pct-bar"><div class="pct-track"><div class="pct-fill" style="width:15%"></div></div><span class="pct-num">15%</span></div></div>
+      <div class="cost-cell accent">₹ [M4]</div>
+    </div>
+    <div class="cost-row total-row">
+      <div class="cost-cell bold">M5 · Production Go-Live</div>
+      <div class="cost-cell"><span class="badge badge-amber" style="font-size:10px;padding:3px 8px;">Week 5</span></div>
+      <div class="cost-cell">UAT passed. Zero P1 bugs. Staff trained. Production deployed. Day 1 standby complete.</div>
+      <div class="cost-cell"><div class="pct-bar"><div class="pct-track"><div class="pct-fill" style="width:10%"></div></div><span class="pct-num">10%</span></div></div>
+      <div class="cost-cell total">₹ [Final]</div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- Infrastructure Cost -->
+  <div class="two-col">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;font-size:18px;color:#fff;margin-bottom:20px;">Monthly Infrastructure Cost (AWS + APIs)</h3>
+      <div class="infra-block">
+        <h4>AWS Services (Estimated Monthly)</h4>
+        <div class="infra-row"><span class="infra-key">EC2 t3.medium (Backend × 2)</span><span class="infra-val">~₹7,000/mo</span></div>
+        <div class="infra-row"><span class="infra-key">RDS db.t3.small (PostgreSQL)</span><span class="infra-val">~₹4,500/mo</span></div>
+        <div class="infra-row"><span class="infra-key">S3 + CloudFront (50GB)</span><span class="infra-val">~₹600/mo</span></div>
+        <div class="infra-row"><span class="infra-key">ElastiCache Redis (t3.micro)</span><span class="infra-val">~₹2,000/mo</span></div>
+        <div class="infra-row"><span class="infra-key">CloudWatch + Alerts</span><span class="infra-val">~₹500/mo</span></div>
+        <div class="infra-row" style="border-top:1px solid var(--border2);"><span class="infra-key" style="color:var(--text);">AWS Subtotal</span><span class="infra-val" style="color:var(--amber);">~₹14,600/mo</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;font-size:18px;color:#fff;margin-bottom:20px;">Third-Party API Cost (Usage-Based)</h3>
+      <div class="infra-block">
+        <h4>External Service APIs</h4>
+        <div class="infra-row"><span class="infra-key">Meta WhatsApp (per template msg)</span><span class="infra-val">~₹0.60–₹0.80/msg</span></div>
+        <div class="infra-row"><span class="infra-key">Daily.co Video (per participant-min)</span><span class="infra-val">~$0.004/min (usage)</span></div>
+        <div class="infra-row"><span class="infra-key">Razorpay (payment processing)</span><span class="infra-val">2% per transaction</span></div>
+        <div class="infra-row"><span class="infra-key">Firebase (OTP / 10K/day free)</span><span class="infra-val">₹0 initially</span></div>
+        <div class="infra-row"><span class="infra-key">Sentry (error monitoring)</span><span class="infra-val">Free tier (5K events)</span></div>
+        <div class="infra-row" style="border-top:1px solid var(--border2);"><span class="infra-key" style="color:var(--text);">Est. at 500 patients/mo</span><span class="infra-val" style="color:var(--amber);">~₹3,000–₹6,000/mo</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="note-box">
+    <strong>Billing Note:</strong> Development cost quoted separately based on team composition and engagement model. Infrastructure costs above are pass-through; client bears ongoing AWS + API costs post go-live. A 30-day post-go-live support period is recommended as a retainer engagement for hotfixes and performance tuning.
+  </div>
+</section>
+
+<!-- ── SECTION 7: RISKS ── -->
+<section id="risks">
+  <div class="section-tag">Section 07</div>
+  <h2 class="section-title">Risk Register & Mitigation</h2>
+  <p class="section-desc">Identified risks across technical, integration, and operational dimensions with concrete mitigation strategies.</p>
+
+  <div class="risk-item">
+    <div class="risk-num">R01</div>
+    <div>
+      <div class="risk-title">WhatsApp Template Approval Delay</div>
+      <div class="risk-desc">Meta can take 5–15 business days to approve message templates. Delay blocks the entire WhatsApp automation layer.</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--teal);">→ Submit all 8 templates on Day 1. Use SMS (Twilio) as fallback during approval window. Build WhatsApp layer against mock API in parallel.</div>
+    </div>
+    <span class="risk-impact" style="background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);">HIGH</span>
+    <span class="risk-impact" style="background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);">MITIGATED</span>
+  </div>
+
+  <div class="risk-item">
+    <div class="risk-num">R02</div>
+    <div>
+      <div class="risk-title">Daily.co API / Video Quality Issues</div>
+      <div class="risk-desc">Poor network conditions in patient homes will degrade teleconsult experience, especially SmartConsult audio stream from digital stethoscope.</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--teal);">→ Adaptive bitrate in Daily.co (enabled by default). Fallback to phone call with SMS prescription for poor-network scenarios. Stethoscope audio compression preprocessing.</div>
+    </div>
+    <span class="risk-impact" style="background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2);">MEDIUM</span>
+    <span class="risk-impact" style="background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);">MITIGATED</span>
+  </div>
+
+  <div class="risk-item">
+    <div class="risk-num">R03</div>
+    <div>
+      <div class="risk-title">Digital Stethoscope Device Procurement</div>
+      <div class="risk-desc">Eko CORE 500 / Littmann 3200 BT must be client-procured. Delay in procurement blocks SmartConsult live device testing.</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--teal);">→ SmartConsult built with manual vitals input as primary flow. Device integration is additive layer — platform works fully without devices on Day 1.</div>
+    </div>
+    <span class="risk-impact" style="background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2);">MEDIUM</span>
+    <span class="risk-impact" style="background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);">MITIGATED</span>
+  </div>
+
+  <div class="risk-item">
+    <div class="risk-num">R04</div>
+    <div>
+      <div class="risk-title">Scope Creep Mid-Sprint</div>
+      <div class="risk-desc">Client requesting additional features or changes during development weeks derails 5-week timeline.</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--teal);">→ Scope freeze contract clause after Week 1 kickoff. Change requests formally logged and deferred to Phase 1.1 patch sprint or Phase 2. Weekly demo calls maintain alignment.</div>
+    </div>
+    <span class="risk-impact" style="background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);">HIGH</span>
+    <span class="risk-impact" style="background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2);">PROCESS</span>
+  </div>
+
+  <div class="risk-item">
+    <div class="risk-num">R05</div>
+    <div>
+      <div class="risk-title">Telugu i18n Content Availability</div>
+      <div class="risk-desc">UI strings, WhatsApp message templates, and CareClose summaries must be professionally translated into Telugu. Poor translation damages trust.</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--teal);">→ Client to provide Telugu translations for all content strings by Day 7 (Week 1 gate). Provide an EN template spreadsheet by Day 2 for client to fill. Build fallback to EN if translation missing.</div>
+    </div>
+    <span class="risk-impact" style="background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2);">MEDIUM</span>
+    <span class="risk-impact" style="background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2);">CLIENT ACTION</span>
+  </div>
+
+  <div class="risk-item">
+    <div class="risk-num">R06</div>
+    <div>
+      <div class="risk-title">Partner Lab Onboarding for Diagnostics</div>
+      <div class="risk-desc">Phase 1 Diagnostics module requires at least 1 partner lab to be onboarded and using the report upload portal before go-live.</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--teal);">→ Partner lab portal is simple (no account needed). Client to identify 1 partner lab by Week 3. Internal dry-run test with mock lab for UAT.</div>
+    </div>
+    <span class="risk-impact" style="background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);">LOW</span>
+    <span class="risk-impact" style="background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);">CLIENT ACTION</span>
+  </div>
+</section>
+
+<!-- ── SECTION 8: FUTURE ── -->
+<section id="future">
+  <div class="section-tag">Section 08</div>
+  <h2 class="section-title">Future Scope — Phase 2 & Beyond</h2>
+  <p class="section-desc">Phase 1 architecture is explicitly designed to extend into these domains without schema or backend rewrites.</p>
+
+  <div class="card-grid">
+    <div class="card card-accent-red">
+      <div class="card-num">PHASE 2A · ICU & CRITICAL CARE</div>
+      <div class="card-title">ICU-at-Home Workflows</div>
+      <div class="card-desc">Continuous vitals monitoring (IoT device integration), 24hr nursing duty management, ventilator/IV tracking, ICU-grade alert escalation to on-call specialists.</div>
+      <div class="tag-row"><span class="tag tag-red">IoT Devices</span><span class="tag tag-red">24hr Monitoring</span><span class="tag tag-red">Escalation</span></div>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-num">PHASE 2B · DIAGNOSTICS FULL</div>
+      <div class="card-title">Diagnostics Platform</div>
+      <div class="card-desc">Full lab partner API integration (HealthPlix / Thyrocare / 1mg), automated result parsing, AI-assisted report interpretation flags, radiology AI overlay.</div>
+      <div class="tag-row"><span class="tag tag-amber">API Integration</span><span class="tag tag-amber">AI Flags</span><span class="tag tag-amber">Radiology</span></div>
+    </div>
+    <div class="card card-accent-purple">
+      <div class="card-num">PHASE 2C · AI MODULES</div>
+      <div class="card-title">Clinical AI Layer</div>
+      <div class="card-desc">Symptom triage bot, AI-assisted prescription suggestions, drug interaction alerts, predictive readmission risk scoring, NLP-based visit note generation (SmartConsult upgrade).</div>
+      <div class="tag-row"><span class="tag tag-purple">LLM Triage</span><span class="tag tag-purple">Drug AI</span><span class="tag tag-purple">Risk Scoring</span></div>
+    </div>
+    <div class="card card-accent-blue">
+      <div class="card-num">PHASE 2D · SUBSCRIPTIONS</div>
+      <div class="card-title">Care Plans & Subscriptions</div>
+      <div class="card-desc">Monthly/annual care plans (post-surgical, chronic disease management), subscription billing, automated follow-up scheduling, family plan management.</div>
+      <div class="tag-row"><span class="tag tag-blue">Recurring Plans</span><span class="tag tag-blue">Chronic Care</span><span class="tag tag-blue">Family Plans</span></div>
+    </div>
+    <div class="card card-accent-teal">
+      <div class="card-num">PHASE 2E · NRI DASHBOARD</div>
+      <div class="card-title">NRI Remote Family Care</div>
+      <div class="card-desc">NRI dashboard to book, track, and receive updates for elderly parents in India. Multi-timezone display, USD/INR billing, video call access, and CareClose delivery to international WhatsApp.</div>
+      <div class="tag-row"><span class="tag tag-teal">NRI Portal</span><span class="tag tag-teal">Multi-Currency</span><span class="tag tag-teal">Remote Oversight</span></div>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-num">PHASE 2F · ANALYTICS</div>
+      <div class="card-title">Clinical & Operations Analytics</div>
+      <div class="card-desc">Population health dashboards, provider performance metrics, revenue analytics, patient satisfaction NPS tracking, and predictive demand forecasting for field staff.</div>
+      <div class="tag-row"><span class="tag tag-green">Dashboards</span><span class="tag tag-green">NPS</span><span class="tag tag-green">Forecasting</span></div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <p>The Phase 1 monolith is architected with <strong>domain-separated modules</strong>: each module (booking, EMR, teleconsult, dispatch) lives in its own FastAPI router with isolated service classes and DB access. Splitting into microservices in Phase 2 requires only adding a message broker (RabbitMQ/Kafka) and containerizing each domain — <strong>zero schema rewrites, zero API contract changes</strong>. This is the deliberate Phase 1 tradeoff: deploy faster, scale confidently.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="brand">AYUSH<span>ZEN</span></div>
+    <div style="font-size:13px;color:var(--text2);margin-top:4px;">Phase 1 Architecture & Execution Plan</div>
+  </div>
+  <div class="meta">
+    Prepared by MGCV Tech Pvt. Ltd.<br>
+    CIN: U62020TS2025PTC200791<br>
+    Warangal, Telangana · April 2025<br>
+    Confidential — For Client Review Only
+  </div>
+</footer>
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    header.classList.toggle('open');
+    body.classList.toggle('open');
+  }
+
+  // Smooth scroll
+  document.querySelectorAll('.sticky-nav a').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Highlight active nav item
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.sticky-nav a');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.style.color = link.getAttribute('href') === '#' + entry.target.id ? 'var(--teal)' : '';
+          link.style.borderBottomColor = link.getAttribute('href') === '#' + entry.target.id ? 'var(--teal)' : '';
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
